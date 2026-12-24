@@ -19,7 +19,13 @@ English · [中文](README.zh-CN.md)
 
 </div>
 
-A job search fills one inbox with receipts, rejections and interview invites, and leaves you to remember where you applied, when you interview and who never wrote back. Job Agent does the remembering.
+I use frontier models to automate everyday work. They do it well, but they burn through tokens fast, and the work often means handing over private data. Small models have improved a lot in the past few years, so I wanted to see whether one running on my own Mac could take over some of these jobs.
+
+I started with my job search. It fills one inbox with receipts, rejections and interview invites, and leaves me to remember where I applied, when I interview and who never wrote back. The mail is private, it keeps coming, and most of the work is reading and record keeping.
+
+So far, a 9B model handles the reading well: it got every field right on 56 of 60 real emails it wasn't tuned on. It still writes much worse than a frontier model. The [results](#results) cover both.
+
+## What it does
 
 - **Tracks applications from email.** It records each application, interview and to-do, and links every record to the email it came from.
 - **Answers questions.** Ask where you applied or when your next interview is, and get a table back.
