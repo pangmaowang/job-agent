@@ -131,7 +131,7 @@ class FillTests(unittest.TestCase):
 
         tab.route("**/*", serve)
         tab.goto(url)
-        out = tab.evaluate(f"(pack) => {{ {FILL}; return fillJobMail(pack) }}", pack)
+        out = tab.evaluate(f"(pack) => {{ {FILL}; return fillForm(pack) }}", pack)
         return out, tab.evaluate(STATE), tab
 
     def test_greenhouse(self):
@@ -168,7 +168,7 @@ class FillTests(unittest.TestCase):
         self.assertEqual({r["q"].removesuffix(" *") for r in out["todo"]},
                          {"Are you open to commuting to our NYC office?", "Gender", "How many years of experience do you have?"})  # fmt: skip
         # A second run changes nothing and reports everything as already there.
-        again = tab.evaluate(f"(pack) => {{ {FILL}; return fillJobMail(pack) }}", PACK)
+        again = tab.evaluate(f"(pack) => {{ {FILL}; return fillForm(pack) }}", PACK)
         self.assertEqual(again["filled"], [])
         self.assertEqual(tab.evaluate(STATE)["sent"], 0)
 
@@ -343,7 +343,7 @@ class FillTests(unittest.TestCase):
         _, _, tab = self.fill(url, body, pack, script)
         tab.evaluate(f"() => {{ {setup} }}")
         before = tab.evaluate(STATE)
-        out = tab.evaluate(f"(pack) => {{ {FILL}; return fillJobMail(pack, true) }}", pack)
+        out = tab.evaluate(f"(pack) => {{ {FILL}; return fillForm(pack, true) }}", pack)
         self.assertEqual(tab.evaluate(STATE), before)  # reading changes nothing
         self.assertEqual((before["sent"], self.asked), (0, []))
         return out
@@ -471,7 +471,7 @@ class FillTests(unittest.TestCase):
             ),
         )
         tab.goto("https://job-boards.greenhouse.io/acme/jobs/1")
-        return tab.evaluate(f"(pack) => {{ {FILL}; return fillJobMail(pack, 'open') }}", pack)
+        return tab.evaluate(f"(pack) => {{ {FILL}; return fillForm(pack, 'open') }}", pack)
 
     def test_open_questions_are_read_and_nothing_is_changed(self):
         box = "<label for={0}>{1}</label><textarea id={0} {2}></textarea>"
@@ -491,7 +491,7 @@ class FillTests(unittest.TestCase):
         out, _, tab = self.fill("https://job-boards.greenhouse.io/acme/jobs/1", body, pack)
         self.assertEqual(tab.evaluate("[w.value, t.value]"), ["Because of webhooks.\n\nTruly.", ""])
         self.assertEqual([r["q"] for r in out["filled"]], ["Why Acme? *"])
-        kept = tab.evaluate(f"(pack) => {{ {FILL}; return fillJobMail(pack, true) }}", pack)
+        kept = tab.evaluate(f"(pack) => {{ {FILL}; return fillForm(pack, true) }}", pack)
         self.assertEqual((kept["learn"], kept["skipped"]), ([], []))
 
     def test_other_sites_are_refused(self):
@@ -553,7 +553,7 @@ class PackTests(unittest.TestCase):
 
     def pack(self, url=None, key=None):
         return self.client.get(
-            "/extension/pack", params={"url": url or self.URL}, headers={"X-JobMail-Key": key or self.key() or "x"}
+            "/extension/pack", params={"url": url or self.URL}, headers={"X-Job-Agent-Key": key or self.key() or "x"}
         )
 
     def test_only_a_paired_extension_gets_the_pack(self):
@@ -596,7 +596,7 @@ class PackTests(unittest.TestCase):
 
     def remember(self, *items, key=None):
         return self.client.post(
-            "/extension/answers", json={"items": list(items)}, headers={"X-JobMail-Key": key or self.key() or "x"}
+            "/extension/answers", json={"items": list(items)}, headers={"X-Job-Agent-Key": key or self.key() or "x"}
         )
 
     def test_remembered_answers_come_back_in_the_pack(self):
@@ -627,7 +627,8 @@ class PackTests(unittest.TestCase):
                     {"key": "sponsorship", "a": "maybe"}, {"key": "salary", "a": "1"}, {"key": "relocate", "a": "yes"}, {"key": "years", "a": "3"}, {"key": "nope", "a": "x"}, {"q": 5, "a": "x"}, "text"):  # fmt: skip
             self.assertEqual(self.remember(good, bad).status_code, 400, bad)
         self.assertEqual(
-            self.client.post("/extension/answers", content=b"{", headers={"X-JobMail-Key": self.key()}).status_code, 400
+            self.client.post("/extension/answers", content=b"{", headers={"X-Job-Agent-Key": self.key()}).status_code,
+            400,
         )
         self.assertEqual(self.pack().json()["more"], [])
         self.assertEqual(self.remember(*({"q": f"Q{n}", "a": "x"} for n in range(201))).status_code, 400)

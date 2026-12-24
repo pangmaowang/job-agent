@@ -105,7 +105,7 @@
 {% if not j.status %}<details><summary>投递后登记</summary><p>仅更新本地状态，并启用后续邮件匹配。</p><button formaction="/board/applied">我已亲自投递，确认登记</button></details>{% endif %}</form></article>
 {% if j.duties %}<article><details><summary>工作内容，{{j.duties|length}} 条</summary><ul class="duties">{% for d in j.duties %}<li>{{d}}</li>{% endfor %}</ul></details></article>{% endif %}
 <article id="open"><h2>开放题 · {{open_rows|length}}</h2>
-<p>在申请页点「JobMail 填表助手 → 读出开放题」，题目会出现在这里。你确认过的答案只填给这个岗位。</p>
+<p>在申请页点「Job Agent 填表助手 → 读出开放题」，题目会出现在这里。你确认过的答案只填给这个岗位。</p>
 {% if writer and writer.local %}<small>由这台 Mac 上的 {{writer.model}} 起草，内容不会发到外面。它容易选错经历、写套话，请多改几句。</small>
 {% elif writer %}<small>起草时会把题目、职位描述、你勾选的经历和写下的原因发给 {{writer.host}}（{{writer.model}}），不发邮件、姓名、联系方式、薪资和签证信息。</small>
 {% else %}<small>还没有接大模型，可以自己写。要接的话，在 .env 里填 WRITER_URL、WRITER_MODEL 和 WRITER_KEY。</small>{% endif %}
@@ -144,7 +144,7 @@
 </div><aside>
 {% if not j.status %}<article><h2>去申请</h2>
 {% if j.flags %}<p class="notice">{{j.flags|join('；')}}。请先核对原文。</p>{% endif %}
-<ol><li>打开申请页</li><li>点 Chrome 里的「JobMail 填表助手」，再点「填写」</li><li>核对标黄的地方，你自己点提交</li></ol>
+<ol><li>打开申请页</li><li>点 Chrome 里的「Job Agent 填表助手」，再点「填写」</li><li>核对标黄的地方，你自己点提交</li></ol>
 <p>{{'✓' if ready.contact else '○'}} 联系方式　{{'✓' if ready.resume else '○'}} 简历　{{'✓' if ready.answered else '○'}} 答案 {{ready.answered}}/{{ready.total}}</p>
 {% if j.url %}<a class="primary button" target="_blank" rel="noopener noreferrer" href="{{j.url}}">打开申请页 ↗</a>{% endif %}
 <p><a href="/?view=board#apply-data">管理申请资料</a></p><small>支持 Greenhouse 和 Ashby。求职信要先在左侧「另存编辑」且没有占位内容，才会一起附上。</small></article>{% endif %}

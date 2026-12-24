@@ -166,7 +166,7 @@ if (askForm) {
     add(fold, "summary", table.title + " · 共 " + table.total + " 条");
     if (!table.rows.length) return;
     const grid = add(fold, "table", undefined, "stack");
-    const keys = Object.keys(table.rows[0]).filter((k) => k !== "link");
+    const keys = Object.keys(table.rows[0]).filter((k) => k !== "link" && k !== "id");
     const head = add(add(grid, "thead"), "tr");
     for (const k of keys) add(head, "th", names[k] || k);
     add(head, "th", "来源");

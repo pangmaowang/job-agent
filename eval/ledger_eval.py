@@ -15,7 +15,7 @@ from app.ledger import PROGRESS, identify, key
 from app.model import Qwen
 
 which = sys.argv[1] if len(sys.argv) > 1 else "real"
-base = Path("~/private/jobmail-eval").expanduser() / ("" if which == "real" else which)
+base = Path("~/private/job-agent-eval").expanduser() / ("" if which == "real" else which)
 
 
 def rows(kind):

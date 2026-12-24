@@ -1,10 +1,10 @@
 """Pull recruiting mail read-only from Gmail and write desensitized eval inputs.
 
 Raw mail stays in memory. Only redacted text is written, to a private folder outside
-the project (default ~/private/jobmail-eval, mode 700/600). Review the output by hand
+the project (default ~/private/job-agent-eval, mode 700/600). Review the output by hand
 before using it: regex redaction cannot catch every name.
 
-  .venv/bin/python -m eval.import_gmail --token ~/private/jobmail-token.json
+  .venv/bin/python -m eval.import_gmail --token ~/private/job-agent-token.json
 """
 
 import argparse
@@ -405,7 +405,7 @@ def main():
     parser.add_argument("--days", type=int, default=180)
     parser.add_argument("--limit", type=int, default=60)
     parser.add_argument("--query", help="Gmail search query; overrides the default")
-    parser.add_argument("--out", type=Path, default=Path("~/private/jobmail-eval").expanduser())
+    parser.add_argument("--out", type=Path, default=Path("~/private/job-agent-eval").expanduser())
     parser.add_argument("--prefix", default="R", help="用例编号前缀，留出集用 H")
     parser.add_argument(
         "--coarse", action="store_true", help="只做本机粗脱敏（保留公司名），写 coarse.jsonl 供云端复核"

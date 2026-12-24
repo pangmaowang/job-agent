@@ -1,6 +1,6 @@
 """把粗脱敏邮件 + 复核后的映射 合成最终的真实评测集（只在本机运行）。
 
-输入（都在 ~/private/jobmail-eval/，权限 600）：
+输入（都在 ~/private/job-agent-eval/，权限 600）：
   coarse.jsonl        import_gmail --coarse 的输出：用户身份已在本机替换，保留公司名
   name_map.json       复核粗脱敏结果时写下的映射：公司别名/域名 → 占位符、每封的岗位、每封所属公司
   real_inputs.jsonl   旧版输入，只借用 profile / now / timezone 等结构字段
@@ -21,7 +21,7 @@ import shutil
 import string
 from pathlib import Path
 
-DIR = Path(os.path.expanduser("~/private/jobmail-eval"))
+DIR = Path(os.path.expanduser("~/private/job-agent-eval"))
 
 
 def read(path: Path) -> list[dict]:

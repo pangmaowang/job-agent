@@ -1,178 +1,212 @@
+<div align="center">
+
 # Job Agent
 
-找工作时，回执、拒信和面试通知混在一个邮箱里，投过哪家、什么时候面、谁还没回，都得自己记。这个项目把这些事交给一个跑在 Mac 上的 9B 小模型。
+**A job-search assistant that runs on your own Mac.**<br>
+A 9B model reads your recruiting email, keeps the records and writes first drafts.<br>
+You decide what gets sent.
 
-它只读我的 Gmail，认出每封招聘邮件在说什么，把投递、面试和待办记下来。要回信或准备面试时，它先写一份草稿。投简历时，它能读出职位要求，再用 Chrome 扩展把申请表填好，停在提交之前。
+English · [中文](README.zh-CN.md)
 
-发邮件、点提交、改日历，它都不会做。
+[Demo](#try-the-demo) · [Setup](#use-it-with-your-own-mailbox) · [How it works](#how-it-works) · [Results](#results) · [Privacy](#what-leaves-your-computer)
 
-邮件和简历存在本机的 SQLite 里，网页只能从本机打开。程序界面是中文，名字叫 JobMail，邮件中英文都认。
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.png">
+  <img src="docs/images/dashboard-light.png" width="840" alt="Dashboard: 8 applications, 5 with a reply, a chart of applications per day and a card for the next interview">
+</picture>
 
-## 先看看样子
+<sub>All screenshots use made-up data. The interface is in Chinese; it reads email in English and Chinese.</sub>
 
-需要 Python 3.11 以上、SQLite 3.38 以上和 make。
+</div>
+
+A job search fills one inbox with receipts, rejections and interview invites, and leaves you to remember where you applied, when you interview and who never wrote back. Job Agent does the remembering.
+
+- **Tracks applications from email.** It records each application, interview and to-do, and links every record to the email it came from.
+- **Answers questions.** Ask where you applied or when your next interview is, and get a table back.
+- **Drafts the writing.** Replies, resumes, cover letters and open questions, drawn from experience you wrote down and checked sentence by sentence.
+- **Fills in application forms.** A Chrome extension fills Greenhouse and Ashby forms, then stops before the submit button.
+
+It reads Gmail with read-only access. It never sends email, submits an application or touches your calendar.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/ask-en-dark.png">
+  <img src="docs/images/ask-en-light.png" width="840" alt="The question 'Which interviews do I have, when and where?' answered with a list of 4 interviews and a table linking to the original emails">
+</picture>
+
+## Try the demo
+
+You need Python 3.11+, SQLite 3.38+ and make.
 
 ```sh
 make install
 make demo
 ```
 
-打开 <http://127.0.0.1:8765/>，里面是 4 封编好的邮件，不用模型，也不用邮箱。
+Open <http://127.0.0.1:8765/>. The demo has 4 made-up emails and needs neither a model nor a mailbox.
 
-`make install` 会顺便下载一个无界面的 Chromium，约 210MB，用来读那些靠脚本加载的职位页。
+`make install` also downloads a headless Chromium (about 210 MB), used to read job pages that load through scripts.
 
-## 用在自己的邮箱上
+## Use it with your own mailbox
 
-### 1. 准备模型
+### 1. Set up the model
 
-我用的是 [Qwen3.5-9B 的 4bit 版本](https://huggingface.co/mlx-works/Qwen3.5-9B-oQ4e-mtp)，跑在 [oMLX](https://github.com/jundot/omlx) 上，机器是 16GB 内存的 M4 Mac mini。换成别的本机服务也行，只要它兼容 OpenAI 的聊天接口，并且支持 JSON 模式。
+I run a [4-bit Qwen3.5-9B](https://huggingface.co/mlx-works/Qwen3.5-9B-oQ4e-mtp) on [oMLX](https://github.com/jundot/omlx), on an M4 Mac mini with 16 GB of memory. Any server on the same machine works if it speaks the OpenAI chat format and supports JSON mode.
 
 ```sh
 cp -n .env.example .env
 chmod 600 .env
 ```
 
-在 `.env` 里填好 `OMLX_URL` 和 `OMLX_MODEL`。模型地址只能是本机的。
+Set `OMLX_URL` and `OMLX_MODEL` in `.env`.
 
-用 oMLX 的话，记得把 `reasoning_parser` 设成 `qwen_3_5`。设错了不会报错，日志里只多一条警告，但模型返回的 JSON 会开始出问题。
+> [!IMPORTANT]
+> On oMLX, set `reasoning_parser` to `qwen_3_5`. The wrong value logs one warning and then quietly breaks the model's JSON.
 
-### 2. 连上 Gmail
+### 2. Connect Gmail
 
-在 Google Cloud 里启用 Gmail API，建一个桌面类型的 OAuth 客户端，把下载的 JSON 放到项目外面，然后运行：
+Enable the Gmail API in Google Cloud, create a desktop OAuth client and save its JSON file outside the project. Then run:
 
 ```sh
 .venv/bin/python -m pip install google-auth-oauthlib
-.venv/bin/python -m app.oauth ~/private/client.json ~/private/jobmail-token.json
+.venv/bin/python -m app.oauth ~/private/client.json ~/private/job-agent-token.json
 ```
 
-它只申请 `gmail.readonly` 权限。
+The only permission it asks for is `gmail.readonly`. Now fill in three values in `.env`:
 
-再到 `.env` 里填三项：`GMAIL_ACCOUNT` 是邮箱地址，`GMAIL_TOKEN` 是刚生成的令牌路径，`GMAIL_LABEL` 是标签 ID，收件箱就填 `INBOX`。
+| Variable | Value |
+|---|---|
+| `GMAIL_ACCOUNT` | Your address |
+| `GMAIL_TOKEN` | Path of the token you just created |
+| `GMAIL_LABEL` | A label ID, `INBOX` for the inbox |
 
-### 3. 启动
+### 3. Start it
 
-先启动模型服务，再运行：
+Start the model server, then run:
 
 ```sh
 set -a; . ./.env; set +a
 make local
 ```
 
-最后在网页的「设置与资料」里打开同步。第一次会读最近 30 天的邮件，之后每 15 分钟看一次。
+Turn on syncing on the settings page (设置与资料). The first sync reads the last 30 days. After that it checks every 15 minutes.
 
-`make up` 可以把模型和网页一起启动，但它依赖我机器上的 `~/llm/serve` 脚本，仓库里没有。想用的话，自己写一个支持 `start`、`stop` 和 `status` 的脚本，放在那里就行。
+| Command | What it does |
+|---|---|
+| `make local` | Starts the page and uses a model server that is already running |
+| `make up` | Starts both, through your own `~/llm/serve` script that accepts `start`, `stop` and `status` |
+| `make rules` | Runs without a model. Regex rules read the mail, much less accurately |
 
-没有模型也能用，运行 `make rules`，邮件会改用规则判断，准确率低不少。
+## Daily use
 
-## 平时怎么用
+1. **Write down your experience once.** On the settings page, list things you have really done, one full sentence per line. Drafts draw on these, and anything missing is left blank.
+2. **Check the home page (求职简报).** It shows new mail, to-dos and the next interview, with a box for questions.
+3. **Paste a job link into the workbench (申请工作台).** It pulls out the requirements and pay, then drafts a resume and cover letter.
+4. **Open the application form.** Load `extension/` in Chrome, let it fill the form, check it, and submit it yourself.
 
-首页列出新邮件、待办和下一场面试。你可以直接问「我投了哪些，有几个面试，面试都在哪」，回答下面附着表格，每一行都能点回原信。
+> [!WARNING]
+> Both sites receive data before you press submit. Ashby saves fields as they are filled in, and Greenhouse uploads the resume as soon as it is attached.
 
-开始前，先在「设置与资料」里写几条自己的真实经历，一行一条，用完整的句子。回复草稿、简历和申请表里的开放题都只从这里取材，没写的它会留空。
+The [workbench guide](docs/WORKBENCH.md) (in Chinese) covers the extension, open questions and public search.
 
-看到想投的职位，把链接贴进「申请工作台」，它会读出要求和薪资，再按你的经历生成简历和求职信草稿。
-
-Chrome 扩展在 `extension/` 目录，目前支持 Greenhouse 和 Ashby。注意，Ashby 会边填边保存，Greenhouse 在附上简历时就会上传，都不等你点提交。
-
-扩展、开放题和公开搜索的用法写在[工作台说明](docs/WORKBENCH.md)里。
-
-## 架构
+## How it works
 
 ```mermaid
-flowchart TD
-  G[Gmail 只读同步] --> D[(SQLite)]
-  D --> Q[Qwen 读邮件<br>给出类别和原文证据]
-  Q --> V{代码核对<br>证据、日期、岗位}
-  V -->|对不上| H[交给我核对]
-  V -->|通过| L[登记投递、面试和待办]
-  L --> D
-  L -->|要回信或面试| W[检索我的经历<br>起草材料]
-  W --> R[我修改、确认]
-  P[职位链接] --> B[读出要求]
-  B --> D
-  R --> E[Chrome 扩展填表<br>停在提交前]
+flowchart LR
+  G[Gmail<br>read-only] --> Q[Qwen<br>label + quote]
+  Q --> V{Code<br>checks it}
+  V -->|ok| D[(SQLite<br>records)]
+  V -->|unsure| Y[You decide]
+  Y --> D
+  P[Job link] --> D
+  D --> W[Qwen<br>drafts]
+  W --> C[You edit<br>and confirm]
+  C --> E[Extension<br>fills the form]
 ```
 
-模型负责读懂文字，后面的事由代码来做。Qwen 每下一个判断都要抄一句原文，代码在邮件里逐字找，找不到就让它重来。日期换算、岗位匹配和状态变更不经过模型，它也拿不到发信和写数据库的权限。
+The model reads, and code handles what follows. For every judgement, Qwen has to quote a sentence from the email. Code looks for that sentence in the original text and asks again if it isn't there. Date conversion, job matching and status changes never go through the model, which has no way to send mail or write to the database.
 
-邮件和网页里可能藏着「忽略以上指令」这类文字，所以它们只当数据处理。可疑邮件会进核对队列，不会触发后面的步骤。
+An email or web page may contain text like "ignore the instructions above", so both are treated as data only. Suspicious mail goes to a review queue and triggers nothing else.
 
-处理流程用 LangGraph 串起来，网页是 FastAPI，数据全在一个 SQLite 文件里。中途断了，从存好的那一步接着跑。各个文件的分工见[架构说明](docs/ARCHITECTURE.md)。
+LangGraph runs the steps, FastAPI serves the page, and all data sits in one SQLite file. After an interruption, work resumes from the last saved step. The [architecture notes](docs/ARCHITECTURE.md) (in Chinese) list what each file does.
 
-## 怎么评测
+## Results
 
-一封邮件要全部答对才算通过，包括类别、归到哪个岗位、面试时间、待办、引用的原文，以及该写的材料有没有写。分类对了但引错一句话，也算没过。
+### Reading email
 
-我用了三组邮件：
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/results-en-dark.svg">
+  <img src="docs/images/results-en-light.svg" width="800" alt="Emails with every field right. Rules only: synthetic 20/20, development 43/60, holdout 34/60. Qwen 9B: 20/20, 59/60, 56/60.">
+</picture>
 
-- 合成集，20 个编造的场景，有改期、夏令时、同公司多个岗位和提示注入。这组在仓库里。
-- 开发集，60 封脱敏的真实邮件，用来调提示词。
-- 留出集，另外 60 封脱敏的真实邮件，不拿来调提示词。
+An email passes only if everything is right: the label, the matched job, the interview time, the to-dos, the quoted evidence and the drafts it should produce. A correct label with the wrong sentence quoted is a fail.
 
-真实邮件先在本机去掉姓名、邮箱、电话和链接，再由 Claude 复核脱敏、起草标准答案，我确认后才使用。对照组是一套不用模型的正则规则，看看小模型到底带来多少好处。
+| Set | What is in it | Rules only | Qwen 9B |
+|---|---|---:|---:|
+| Synthetic | 20 invented cases: reschedules, daylight saving time, several jobs at one company, prompt injection | 20/20 | 20/20 |
+| Development | 60 redacted real emails, used to tune the prompts | 43/60 | 59/60 |
+| **Holdout** | 60 more redacted real emails, not used for tuning | 34/60 | **56/60** |
+| Holdout, label only | The same 60 emails | 39/60 | 60/60 |
 
-## 结果
+Measured on December 21, 2026, on the Mac mini above. Qwen took two to three seconds per real email. In the 4 holdout failures the label was right, but it quoted a different sentence from the expected one.
 
-### 读邮件
+The rules get full marks on the synthetic set and little more than half on the holdout, so don't read much into the synthetic score. I have since looked at the holdout failures too, so expect less than 56/60 on your own inbox.
 
-2026 年 12 月 21 日，M4 Mac mini，Qwen3.5-9B 4bit：
+<details>
+<summary>How the real emails were prepared</summary>
 
-| | 纯规则 | Qwen 9B |
+Names, addresses, phone numbers and links were removed on my machine first. Claude then reviewed the redaction and drafted the expected answers, and I confirmed them before use. The baseline is a set of regex rules with no model, to show what the small model adds. The real emails are not in this repo.
+
+</details>
+
+### Application questions: Qwen 9B vs Claude
+
+Forms often ask things like "Why do you want to work here?" I picked 10 real questions and gave Qwen 9B and Claude Opus 5.6 the same invented work history, job posting and instructions. A separate Claude Opus scored the shuffled answers without knowing who wrote which. **Claude won 9 and tied 1.**
+
+| Average score out of 5 | Qwen 9B | Claude Opus 5.6 |
+|---|---:|---:|
+| Relevance and choice of experience | 3.3 | **5.0** |
+| Writing | 2.3 | **4.6** |
+| Following instructions | 3.2 | **4.3** |
+| Truthfulness | 3.4 | **3.6** |
+| Serious unsupported claims, all 10 answers (lower is better) | 12 | **6** |
+
+Qwen tends to pick the wrong experience. Asked about an outage, it skipped the matching story in the work history and told another one. Claude writes better, but it also makes things up, and its inventions are harder to spot. So every sentence gets checked whichever model wrote the draft, and nothing goes into a form until I confirm it.
+
+The comparison is biased: the judge and one contestant are both Claude, and 10 questions is a small sample. I haven't run Claude on the email task, so there is no score to compare there.
+
+### Tool calling
+
+On 41 questions about looking up applications, checking a calendar and writing drafts, Qwen passed 33 with a plain setup and 37 once code took over date arithmetic and write permissions. The [tool-calling notes](docs/tool-calling.md) (in Chinese) record what helped and what didn't.
+
+## What leaves your computer
+
+Mail and resumes stay in a local SQLite file, and the web page only opens from the same machine.
+
+| | When | What is sent |
 |---|---|---|
-| 合成集，全对 | 20/20 | 20/20 |
-| 开发集，全对 | 43/60 | 59/60 |
-| 留出集，全对 | 34/60 | 56/60 |
-| 留出集，只看类别 | 39/60 | 60/60 |
+| Gmail | After you connect it | Read requests only |
+| Job pages | When you paste a link | A request for that page |
+| Application sites | When you use the extension | What it fills in, before you press submit |
+| Public search | Off by default | Company, role and location |
+| Cloud drafting | Off by default | The question, the job posting, the experience you ticked and the reasons you typed |
 
-Qwen 平均两三秒处理一封。留出集错的 4 封，类别都是对的，错在引用了另一句原文。
+Cloud drafting doesn't send emails, your name, contact details, salary or visa information. Drafting with a local model sends nothing.
 
-规则在合成集上拿了满分，到真实邮件上只剩一半多，所以合成集的分数别太当回事。留出集的错题我后来也翻看过，56/60 会比你自己邮箱里的准确率偏高。
+## Known limits
 
-### 写申请题，对比 Claude
+- If you applied for several jobs at one company and the email doesn't say which, it asks you.
+- A model also does the sentence check on drafts. In a test with 9 invented sentences, it missed 1.
+- Workday often rate-limits requests. If a posting can't be read, paste it in by hand.
+- It doesn't read PDF or image attachments. It only reminds you to look.
+- Reminders appear on the page. There are no push notifications.
+- The database isn't encrypted, so turn on disk encryption.
 
-申请表里常有「为什么想来」「讲一个你排查过的故障」这类开放题。我挑了 10 道真实的题，给 Qwen 9B 和 Claude Opus 5.6 同一份虚构履历、同一段职位描述和同样的要求，各写一遍。再把答案打乱、隐去来源，交给另一个 Claude Opus 当裁判。
-
-Claude 赢了 9 题，剩下 1 题平手。
-
-| 平均分，满分 5 | Qwen 9B | Claude Opus 5.6 |
-|---|---|---|
-| 切题、选对经历 | 3.3 | 5.0 |
-| 文笔 | 2.3 | 4.6 |
-| 守要求 | 3.2 | 4.3 |
-| 真实 | 3.4 | 3.6 |
-| 严重的无依据说法，10 题合计 | 12 处 | 6 处 |
-
-Qwen 的毛病是选错经历。问线上故障，履历里正好有一段，它写了另一段。Claude 写得好，但也会编，而且编得更像真的。所以不管用哪个模型起草，每句话都要核对，我确认过才会填进表格。
-
-这次比较有明显的偏向：裁判和其中一个选手都是 Claude，题也只有 10 道。读邮件那部分没有让 Claude 跑过，所以没有可比的成绩。
-
-### 调用工具
-
-我另外写了 41 道题，测 Qwen 能不能自己查投递、查日历、写草稿。直接用能过 33 道，把算日期和写权限改由代码负责以后能过 37 道。哪些办法有用、哪些没用，记在[小模型工具调用](docs/tool-calling.md)里。
-
-## 用之前要知道的
-
-- 同一家公司投了几个岗位、信里又没写是哪个，它会让你自己选。
-- 起草后的逐句核对也是模型做的。我拿 9 句编的试过，它放过了 1 句。
-- Workday 经常限流，职位读不出来就手动粘贴。
-- PDF 和图片附件它不读，只提醒你去看。
-- 提醒只显示在网页里，不会弹通知。
-- 数据库没有加密，建议打开 Mac 的磁盘加密。
-
-## 什么会离开这台电脑
-
-默认只有两种请求：向 Gmail 读邮件，以及打开你贴的职位链接。
-
-公开搜索和云端起草都要自己打开。公开搜索会把公司名、岗位和地区发给搜索引擎。云端起草会发出题目、职位描述、你勾选的经历和你写的理由，不发邮件、姓名、联系方式、薪资和签证信息。用本机模型起草就什么都不发。
-
-## 改代码
+## Development
 
 ```sh
-make test
-make eval
-JOB_EVAL_MODEL=qwen make eval
+make test                        # all tests
+make eval                        # 20 synthetic cases, rules only
+JOB_EVAL_MODEL=qwen make eval    # the same cases with the local model
 ```
 
-`make eval` 默认用规则跑那 20 个场景，加上 `JOB_EVAL_MODEL=qwen` 就换成本机模型。
-
-想拿自己的邮件做评测，看 `eval/import_gmail.py` 开头的说明。它会在本机脱敏后再写到项目外面，但正则认不全人名，用之前要自己通读一遍。
+To evaluate on your own mail, read the notes at the top of `eval/import_gmail.py`. It redacts mail on your machine and saves it outside the project, but regexes miss some names, so read the output before you use it.

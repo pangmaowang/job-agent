@@ -22,7 +22,7 @@ eval:
 # 一条命令：确认模型服务在运行（没有就启动）→ 打开网页；Ctrl+C 只退出网页
 up:
 	./scripts/up.sh
-# 模型服务独立于 JobMail，别的程序也能用
+# 模型服务独立于 Job Agent，别的程序也能用
 .PHONY: model model-stop model-status
 model:
 	@$(LLM)/serve start
@@ -30,8 +30,8 @@ model-stop down:
 	@$(LLM)/serve stop
 model-status:
 	@$(LLM)/serve status
-# 用 ~/private/jobmail-eval 里的脱敏真实邮件评测；MODEL=qwen 时需先 make up
-REAL ?= $(HOME)/private/jobmail-eval
+# 用 ~/private/job-agent-eval 里的脱敏真实邮件评测；MODEL=qwen 时需先 make up
+REAL ?= $(HOME)/private/job-agent-eval
 MODEL ?= rules
 HGOLD ?= $(REAL)/holdout/holdout_gold.jsonl
 real-eval:
@@ -40,7 +40,7 @@ holdout-eval:
 	EVAL_INPUTS=$(REAL)/holdout/holdout_inputs.jsonl EVAL_GOLD=$(HGOLD) EVAL_WEB=$(REAL)/holdout/holdout_web.jsonl JOB_EVAL_MODEL=$(MODEL) $(PY) -m app.evaluate
 
 .PHONY: search search-stop test-extension
-SEARCH_COMPOSE = docker compose -p jobmail-search -f search/compose.yaml
+SEARCH_COMPOSE = docker compose -p job-agent-search -f search/compose.yaml
 search:
 	@SEARXNG_SECRET=$$($(PY) -c 'import secrets; print(secrets.token_hex(32))') $(SEARCH_COMPOSE) up -d
 search-stop:

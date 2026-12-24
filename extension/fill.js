@@ -2,7 +2,7 @@
 // It only writes what the user prepared, leaves everything else to the user, and never submits.
 // With learn it only reads: true returns what the user typed that may be reused on other applications,
 // "open" returns the questions that need a written answer.
-async function fillJobMail(pack, learn = false) {
+async function fillForm(pack, learn = false) {
   const { hostname, pathname, protocol, port } = location;
   const greenhouse =
     /^(?:job-boards|boards)\.greenhouse\.io$/.test(hostname) && /^\/[\w-]+\/jobs\/\d+\/?$/.test(pathname);
@@ -529,7 +529,7 @@ async function fillJobMail(pack, learn = false) {
     "discipline",
   ];
 
-  /** What the page holds now that JobMail does not know yet. Reads only. */
+  /** What the page holds now that Job Agent does not know yet. Reads only. */
   function collect() {
     const found = new Map(),
       skipped = new Map(),
@@ -631,7 +631,7 @@ async function fillJobMail(pack, learn = false) {
         continue;
       open.set(word, { q, max: Math.max(el.maxLength, 0), sure: big && (asks.test(q) || q.includes("?")) });
     }
-    // JobMail decides what these mean; here they are only collected.
+    // Job Agent decides what these mean; here they are only collected.
     const ai = document.body.innerText
       .split(/\n|(?<=[.?!])\s/)
       .map(tidy)

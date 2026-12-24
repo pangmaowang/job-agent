@@ -104,7 +104,7 @@ class DraftTests(unittest.TestCase):
         return self.client.post(
             "/extension/questions",
             json={"url": url, "items": list(items), "ai": list(ai)},
-            headers={"X-JobMail-Key": key},
+            headers={"X-Job-Agent-Key": key},
         )
 
     def rows(self, target=None):
@@ -112,7 +112,7 @@ class DraftTests(unittest.TestCase):
             return draft.listing(c, "me", target or self.lead)
 
     def own(self, url=URL):
-        return self.client.get("/extension/pack", params={"url": url}, headers={"X-JobMail-Key": "pair-key"}).json()[
+        return self.client.get("/extension/pack", params={"url": url}, headers={"X-Job-Agent-Key": "pair-key"}).json()[
             "own"
         ]
 

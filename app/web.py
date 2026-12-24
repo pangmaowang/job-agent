@@ -483,7 +483,7 @@ def open_question(op, f):
 
 def paired(c, request):
     """Only the user's own extension. A web page cannot send this header across sites."""
-    key, given = get(c, "pair"), request.headers.get("x-jobmail-key", "")
+    key, given = get(c, "pair"), request.headers.get("x-job-agent-key", "")
     if DEMO or not key or not secrets.compare_digest(given.encode(), key.encode()):
         raise HTTPException(403, "配对码不对")
 
@@ -764,5 +764,5 @@ def export(i: int):
     return Response(
         "\n\n".join(lines),
         media_type="text/markdown",
-        headers={"Content-Disposition": f'attachment; filename="jobmail-{i}.md"'},
+        headers={"Content-Disposition": f'attachment; filename="job-agent-{i}.md"'},
     )

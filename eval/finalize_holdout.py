@@ -3,7 +3,7 @@
 和 finalize_real.py 的区别：留出集没有旧版输入，所以按固定模板新建每一行；
 标准答案另写在 holdout_gold.draft.jsonl，确认后改名。
 
-输入（~/private/jobmail-eval/holdout/，权限 600）：coarse.jsonl、name_map.json
+输入（~/private/job-agent-eval/holdout/，权限 600）：coarse.jsonl、name_map.json
 输出：holdout_inputs.jsonl（检索夹具随标准答案一起起草）
 任何映射里的真实名称或域名在输出中残留，脚本直接失败，不写文件。
 """
@@ -19,8 +19,8 @@ from pathlib import Path
 from app.decision import match_app
 from eval.finalize_real import apply, build_rules, leaks, read, write
 
-DIR = Path(os.path.expanduser("~/private/jobmail-eval/holdout"))
-TEMPLATE = Path(os.path.expanduser("~/private/jobmail-eval/real_inputs.jsonl"))
+DIR = Path(os.path.expanduser("~/private/job-agent-eval/holdout"))
+TEMPLATE = Path(os.path.expanduser("~/private/job-agent-eval/real_inputs.jsonl"))
 
 
 def main() -> None:

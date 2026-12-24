@@ -21,7 +21,7 @@ async function start() {
   $("pair").hidden = $("ready").hidden = true;
   const { key } = await chrome.storage.local.get("key");
   if (!key) {
-    say("还没有连接 JobMail。");
+    say("还没有连接 Job Agent。");
     $("pair").hidden = false;
     return;
   }
@@ -29,10 +29,10 @@ async function start() {
   let reply;
   try {
     reply = await fetch(`${HOME}/extension/pack?url=${encodeURIComponent((tab.url || "").split(/[?#]/)[0])}`, {
-      headers: { "X-JobMail-Key": key },
+      headers: { "X-Job-Agent-Key": key },
     });
   } catch {
-    return say("连不上 JobMail。请先在电脑上启动它（make up）。");
+    return say("连不上 Job Agent。请先在电脑上启动它（make up）。");
   }
   if (reply.status === 403) {
     say("配对码不对，请重新输入。");
@@ -64,7 +64,7 @@ async function start() {
     try {
       const [{ result }] = await chrome.scripting.executeScript({
         target: { tabId: tab.id },
-        func: fillJobMail,
+        func: fillForm,
         args: [pack],
       });
       if (!result || result.problem) throw new Error(result?.problem);
@@ -87,7 +87,7 @@ async function questions(tab, pack, key) {
   try {
     const [{ result }] = await chrome.scripting.executeScript({
       target: { tabId: tab.id },
-      func: fillJobMail,
+      func: fillForm,
       args: [pack, "open"],
     });
     if (!result || result.problem) throw new Error(result?.problem);
@@ -111,7 +111,7 @@ async function questions(tab, pack, key) {
       try {
         const reply = await fetch(`${HOME}/extension/questions`, {
           method: "POST",
-          headers: { "X-JobMail-Key": key, "Content-Type": "application/json" },
+          headers: { "X-Job-Agent-Key": key, "Content-Type": "application/json" },
           body: JSON.stringify({ url: tab.url.split(/[?#]/)[0], items, ai: result.ai }),
         });
         const body = await reply.json();
@@ -123,7 +123,7 @@ async function questions(tab, pack, key) {
         add($("result"), "button", "打开工作台").onclick = board;
       } catch (e) {
         send.disabled = false;
-        say(e instanceof TypeError ? "连不上 JobMail，没有保存。" : e?.message || "没有保存。");
+        say(e instanceof TypeError ? "连不上 Job Agent，没有保存。" : e?.message || "没有保存。");
       }
     };
   } catch (e) {
@@ -136,7 +136,7 @@ async function remember(tab, pack, key) {
   try {
     const [{ result }] = await chrome.scripting.executeScript({
       target: { tabId: tab.id },
-      func: fillJobMail,
+      func: fillForm,
       args: [pack, true],
     });
     if (!result || result.problem) throw new Error(result?.problem);
@@ -165,7 +165,7 @@ async function remember(tab, pack, key) {
         try {
           const reply = await fetch(`${HOME}/extension/answers`, {
             method: "POST",
-            headers: { "X-JobMail-Key": key, "Content-Type": "application/json" },
+            headers: { "X-Job-Agent-Key": key, "Content-Type": "application/json" },
             body: JSON.stringify({ items }),
           });
           const body = await reply.json();
@@ -175,7 +175,7 @@ async function remember(tab, pack, key) {
           say(`记住了 ${body.saved} 条。可以在「申请工作台 → 申请资料」里修改或删除。`);
         } catch (e) {
           save.disabled = false;
-          say(e instanceof TypeError ? "连不上 JobMail，没有保存。" : e?.message || "没有保存。");
+          say(e instanceof TypeError ? "连不上 Job Agent，没有保存。" : e?.message || "没有保存。");
         }
       };
     }
