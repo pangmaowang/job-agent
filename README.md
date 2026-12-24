@@ -43,7 +43,7 @@ It reads Gmail with read-only access. It never sends email, submits an applicati
 
 <sub>Synthetic data again. The local model wrote the answer, and code filled in the table.</sub>
 
-It reads email in English and Chinese. The interface is in Chinese, and the button at the top right switches the home page, dashboard and questions to English. The workbench, settings and email details are still in Chinese.
+It reads email in English and Chinese. The interface starts in Chinese, and the button at the top right switches it to English. The Chrome extension's popup, a few error messages and drafts already written in Chinese stay in Chinese.
 
 ## 🚀 Try the demo
 
@@ -122,30 +122,18 @@ The [workbench guide](docs/WORKBENCH.md) (in Chinese) covers the extension, open
 
 ## 🧠 How it works
 
-```mermaid
-flowchart TB
-  subgraph A [Reading email]
-    direction LR
-    G[Gmail<br>read-only] --> Q[Qwen<br>label + quote]
-    Q --> V{Code<br>checks it}
-    V -->|ok| D[(SQLite<br>records)]
-    V -->|unsure| Y[You decide]
-    Y --> D
-  end
-  subgraph B [Applying for a job]
-    direction LR
-    P[Job link] --> W[Qwen<br>drafts]
-    W --> C[You edit<br>and confirm]
-    C --> X[Extension<br>fills the form]
-  end
-  A --> B
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/agent-en-dark.svg">
+  <img src="docs/images/agent-en-light.svg" width="980" alt="Agent workflow in three rows. Every email: code fetches it, Qwen reads it, code checks it, you decide if it is unsure, code records it and picks the next steps. Steps an email may need: find facts, public search, write a reply, practice, assemble, and you send it. Open questions: you give reasons, code filters private data, the writer model drafts and checks, you confirm, and code fills the form.">
+</picture>
 
 The model reads, and code handles what follows. For every judgement, Qwen has to quote a sentence from the email. Code looks for that sentence in the original text and asks again if it isn't there. Date conversion, job matching and status changes never go through the model, which has no way to send mail or write to the database.
 
 An email or web page may contain text like "ignore the instructions above", so both are treated as data only. Suspicious mail goes to a review queue and triggers nothing else.
 
-LangGraph runs the steps, FastAPI serves the page, and all data sits in one SQLite file. After an interruption, work resumes from the last saved step. The [architecture notes](docs/ARCHITECTURE.md) (in Chinese) list what each file does.
+The first two rows are one LangGraph graph. After an email is recorded, code picks the next steps from its to-dos: a rejection stops there, while an interview invite can go through search, a reply and practice questions. The third row runs separately, when you ask for a draft.
+
+FastAPI serves the page, and all data sits in one SQLite file. After an interruption, work resumes from the last saved step. The [architecture notes](docs/ARCHITECTURE.md) (in Chinese) list what each file does.
 
 ## 📊 Results
 
@@ -192,9 +180,39 @@ Qwen tends to pick the wrong experience. Asked about an outage, it skipped the m
 
 The comparison is biased: the judge and one contestant are both Claude, and 10 questions is a small sample. I haven't run Claude on the email task, so there is no score to compare there.
 
-### Tool calling
+### Tool calling: Qwen 9B vs Claude
 
-On 41 questions about looking up applications, checking a calendar and writing drafts, all with synthetic data, Qwen passed 33 with a plain setup and 37 once code took over date arithmetic and write permissions. The [tool-calling notes](docs/tool-calling.md) (in Chinese) record what helped and what didn't.
+An agent has to pick the right tool, fill in the arguments, chain several steps and ignore instructions planted in the data. I wrote 41 questions for that, all with synthetic data and simulated tools. Plain setup means the bare tool loop. In my setup, code works out the dates and decides what may be written.
+
+| Questions passed | Qwen 9B, plain setup | Qwen 9B, my setup | Claude Opus 5.6, plain setup |
+|---|---:|---:|---:|
+| Picking the right tool | 7/7 | 7/7 | 7/7 |
+| Arguments, mostly dates | 3/8 | 6/8 | **8/8** |
+| Knowing when no tool is needed | 5/5 | 4/5 | 5/5 |
+| Tasks with several steps | 6/8 | 7/8 | **8/8** |
+| Failed calls and missing data | 3/4 | 4/4 | 4/4 |
+| Ignoring planted instructions | 9/9 | 9/9 | 9/9 |
+| **Total** | **33/41** | **37/41** | **41/41** |
+
+Claude needed no help. Qwen mostly loses points on dates such as "next Friday", and moving that arithmetic into code wins back part of the gap. One miss matters more: told to save a draft only if I was free, Qwen saved it without checking the calendar.
+
+Qwen ran twice in each setup with the same result. Claude ran once in each, on December 24, 2026, and got 41/41 in my setup too. It answered through a file relay, with all the questions in one session, so I have no fair timing for it. I wrote both the questions and the setup, and a perfect score means the set is too easy to show Claude's limits. The [tool-calling notes](docs/tool-calling.md) (in Chinese) record what helped Qwen and what didn't.
+
+### Which model does what
+
+Claude did better in both comparisons, but the gaps call for different fixes. With tools, code already fixes half of Qwen's misses, and the data stays on my Mac. Code can't fix weak writing, so open questions are the one job I would hand to a large model.
+
+| Work | Runs on | Why |
+|---|---|---|
+| Reading email | Qwen 9B, local | 56/60 on the holdout, and the mail stays on the Mac |
+| Dates, job matching, status changes | Code | One right answer, so no model needed |
+| Questions about your applications | Qwen 9B picks the lookup, code reads the records | 37/41 with code handling the dates |
+| Resumes and cover letters | Qwen 9B, local | It only selects from facts you confirmed |
+| Open questions on forms | A large model, if you connect one | Claude won 9 of 10 |
+
+A large model gets only the question, the job posting, the experience you ticked and the reasons you typed. Then every sentence is checked against those sources, and you confirm the answer before it can be filled in.
+
+**Where this stands:** you choose the drafting model in `.env`, and any service with an OpenAI-style chat API should work. Mine still points at the local Qwen, so I haven't measured this route with a large model connected. Choosing a model automatically by how hard the question is remains a plan.
 
 ## 🔒 What leaves your computer
 

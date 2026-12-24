@@ -66,7 +66,7 @@ if (draftForm) {
   window.addEventListener("pageshow", syncDraftState);
   document.addEventListener("submit", async (event) => {
     const form = event.target;
-    if (event.submitter?.matches(".drop") && !confirm("删除这题和写好的答案？删除后找不回来。"))
+    if (event.submitter?.matches(".drop") && !confirm(tell("删除这题和写好的答案？删除后找不回来。")))
       return event.preventDefault();
     if (event.submitter?.matches(".write")) {
       if (form.hasAttribute("aria-busy")) return event.preventDefault();
@@ -173,7 +173,11 @@ if (askForm) {
     const body = add(grid, "tbody");
     for (const row of table.rows) {
       const line = add(body, "tr");
-      for (const k of keys) add(line, "td", row[k] || "未写明");
+      for (const k of keys) {
+        const cell = add(line, "td", row[k] || "未写明");
+        // Names and subjects come from mail and stay as written.
+        if (row[k] && ["company", "role", "subject"].includes(k)) cell.translate = false;
+      }
       const cell = add(line, "td");
       if (Number.isInteger(row.link)) add(cell, "a", "原信").href = "/event/" + row.link;
     }

@@ -18,8 +18,8 @@
 {% elif dash %}{% include 'dashboard.html' %}
 {% elif entry %}
 {% set e=entry %}<a href="/" class="back">← 返回简报</a>
-<div class="row"><h1>{{e.job.company or e.mail.subject}}</h1><a class="outline" href="/export/{{e.id}}">导出 Markdown ↓</a></div>
-<p>{{e.job.role}}　{{e.job.req_id}}　<span class="keepline">{{states.get(e.previous,'待核对')}} → {{states.get(e.out.status,'未变更')}}</span></p>
+<div class="row"><h1 translate="no">{{e.job.company or e.mail.subject}}</h1><a class="outline" href="/export/{{e.id}}">导出 Markdown ↓</a></div>
+<p><span translate="no">{{e.job.role}}　{{e.job.req_id}}</span>　<span class="keepline">{{states.get(e.previous,'待核对')}} → {{states.get(e.out.status,'未变更')}}</span></p>
 <section class="grid"><div>
 <article><div class="row"><h2>邮件摘要</h2><span class="badge {{e.out.label}}">{{labels[e.out.label]}}</span></div>
 <p>{{e.out.summary|display}}</p><blockquote>{{e.out.evidence|evidence}}</blockquote>
@@ -32,8 +32,8 @@
 <select name="label" required><option value="">正确的类别</option>{% for k,title in fixable.items() %}<option value="{{k}}">{{title}}</option>{% endfor %}</select>
 <select name="chosen"><option value="">所属岗位（无关邮件可不选）</option>{% for a in e.choices %}<option value="{{a.id}}">{{a.company}} · {{a.role or '岗位未写明'}}{{' / ' ~ a.req_id if a.req_id}}</option>{% endfor %}</select>{{remember()}}
 {% if not demo %}<input name="note" maxlength="120" placeholder="选填：给以后同公司邮件的判断提示，用你自己的话写">{% endif %}<button>按我的判断重新处理</button></form></details>{% endif %}{% endif %}
-<details><summary>查看原信　{{stamp(e.mail.received_at)}}</summary><h3>{{e.mail.subject}}</h3><small>{{e.mail.sender}} · {{e.mail.id}}</small><pre>{{e.mail.body}}</pre>{% for a in e.mail.attachments %}<p>{{a.name}} · {{a.text or '请在邮箱中核对附件'}}</p>{% endfor %}</details>
-{% if e.info.dates %}<details><summary>时间依据</summary>{% for dt in e.info.dates %}<p>{{dt.attachment}} {{dt.raw}} → {{dt.utc or '时间不完整，待核对'}}</p>{% endfor %}</details>{% endif %}</article>
+<details><summary>查看原信　{{stamp(e.mail.received_at)}}</summary><h3 translate="no">{{e.mail.subject}}</h3><small translate="no">{{e.mail.sender}} · {{e.mail.id}}</small><pre>{{e.mail.body}}</pre>{% for a in e.mail.attachments %}<p><span translate="no">{{a.name}}{{' · ' ~ a.text if a.text}}</span>{% if not a.text %} · 请在邮箱中核对附件{% endif %}</p>{% endfor %}</details>
+{% if e.info.dates %}<details><summary>时间依据</summary>{% for dt in e.info.dates %}<p><span translate="no">{{dt.attachment}} {{dt.raw}}</span> → {{dt.utc or '时间不完整，待核对'}}</p>{% endfor %}</details>{% endif %}</article>
 {% if e.pending %}
 <article class="runstatus">
 {% if e.pending.error %}<b>有步骤未完成 · {{ e.pending.attempts }}/3</b>
@@ -42,8 +42,8 @@
 {% else %}材料正在生成，稍后刷新查看。{% endif %} <a href="/event/{{e.id}}">刷新进度</a></article>
 {% endif %}
 {% for a in e.artifacts %}<article><form method="post" action="/action/edit">{{fields(e.id)}}<input type="hidden" name="art" value="{{a.id}}"><div class="row"><h2>{{arts[a.kind]}} <small class="keep">{{"本人编辑 · 已保护" if a.edited else "草稿 · 请核对"}}</small></h2><button type="button" class="copy">复制</button></div>
-{% if a.kind=='reply' and e.info.basis and e.info.basis.follow_up %}<div class="suggestion"><small>可选追问 · 本地模型建议</small><p>{{e.info.basis.follow_up}}</p><button class="insert" type="button">加入草稿</button></div>{% endif %}
-{% if a.kind=='project_summary' and e.info.basis and e.info.basis.outline %}<div class="suggestion"><small>补充项目摘要前，先想想这三个问题</small><ol>{% for q in e.info.basis.outline %}<li>{{q}}</li>{% endfor %}</ol></div>{% endif %}
+{% if a.kind=='reply' and e.info.basis and e.info.basis.follow_up %}<div class="suggestion"><small>可选追问 · 本地模型建议</small><p translate="no">{{e.info.basis.follow_up}}</p><button class="insert" type="button">加入草稿</button></div>{% endif %}
+{% if a.kind=='project_summary' and e.info.basis and e.info.basis.outline %}<div class="suggestion"><small>补充项目摘要前，先想想这三个问题</small><ol>{% for q in e.info.basis.outline %}<li translate="no">{{q}}</li>{% endfor %}</ol></div>{% endif %}
 <textarea class="material" name="content" aria-label="{{arts[a.kind]}}">{{a.content}}</textarea><button class="outline">保存编辑</button><small class="savehint">保存后，重新生成将保留这份内容。</small></form></article>{% endfor %}
 {% if e.artifacts and not e.pending and e.artifacts|rejectattr("edited")|list %}<form method="post" action="/action/regen">{{fields(e.id)}}<button>↻ 重新生成未编辑的材料</button></form>{% endif %}
 </div><aside>
@@ -56,17 +56,17 @@
 <small>LangGraph · 本机执行</small>
 </article>
 {% endif %}
-{% if e.info.memory %}<article><h2>参考了你的记忆</h2>{% for r in e.info.memory %}<p><small>{{memory_kinds[r.kind]}}</small> {{r.scope ~ ' → ' if r.kind=='sender'}}{{r.content}}</p>{% endfor %}{% if not demo %}<button data-open="settings">管理记忆</button>{% endif %}</article>{% endif %}
+{% if e.info.memory %}<article><h2>参考了你的记忆</h2>{% for r in e.info.memory %}<p><small>{{memory_kinds[r.kind]}}</small> <span translate="no">{{r.scope ~ ' → ' if r.kind=='sender'}}{{r.content}}</span></p>{% endfor %}{% if not demo %}<button data-open="settings">管理记忆</button>{% endif %}</article>{% endif %}
 {% if e.info.basis %}{% set basis=e.info.basis %}
 <article class="basis"><h2>选材依据</h2>
-<small>岗位重点</small><div>{{basis.focus}}</div>
+<small>岗位重点</small><div translate="no">{{basis.focus}}</div>
 <small>本人确认的候选经历</small>{% for fact in basis.facts %}<blockquote>{{fact}}</blockquote>{% else %}<p>暂无匹配经历，请核对占位内容。</p>{% endfor %}
-{% if basis.tip %}<small>写作提示 · 仅供本人参考</small><p>{{basis.tip}}</p>{% endif %}
+{% if basis.tip %}<small>写作提示 · 仅供本人参考</small><p translate="no">{{basis.tip}}</p>{% endif %}
 {% if basis.history %}<small>匹配参考了 {{basis.history}} 封同岗位历史邮件</small>{% endif %}
 {% if not demo %}<button data-open="settings">管理资料</button>{% endif %}
 </article>{% endif %}
 <article><h2>岗位时间线</h2>{% if not demo and e.app %}<a href="/?view=board&target={{e.app}}">查看申请材料和研究 ↗</a>{% endif %}{% for r in e.history %}<a class="line" href="/event/{{r.id}}">{{r.title|display}}</a>{% else %}<p>尚未关联岗位</p>{% endfor %}</article>
-{% if e.info.sources %}<article><h2>{{'模拟来源' if demo else '公开来源'}}</h2>{% for s in e.info.sources %}<div class="line">[{{s.id}}] {{s.title}}<small>{{s.kind}} · 发布 {{s.published or '未知'}} · 访问 {{s.accessed}}</small><p>{{s.excerpt}}</p>{% if demo %}{{s.url}}{% else %}<a href="{{s.url}}" rel="noopener noreferrer" target="_blank">查看公开来源 ↗</a>{% endif %}</div>{% endfor %}</article>{% endif %}
+{% if e.info.sources %}<article><h2>{{'模拟来源' if demo else '公开来源'}}</h2>{% for s in e.info.sources %}<div class="line"><span translate="no">[{{s.id}}] {{s.title}}</span><small>{{s.kind}} · 发布 {{s.published or '未知'}} · 访问 {{s.accessed}}</small><p translate="no">{{s.excerpt}}</p>{% if demo %}{{s.url}}{% else %}<a href="{{s.url}}" rel="noopener noreferrer" target="_blank">查看公开来源 ↗</a>{% endif %}</div>{% endfor %}</article>{% endif %}
 </aside></section>
 {% else %}
 {% if view=='guide' %}<article><h2>如何试用</h2><p>点开邮件查看证据、原信和准备材料。点击待办左侧的圆圈可标记完成。四个场景彼此隔离，时间固定，网页来源为模拟数据。使用 make rules 导入合成邮件，或使用 make local 接入本地模型。</p><a href="/">收起 ↑</a></article>{% endif %}
@@ -114,7 +114,7 @@
 <details><summary>已登记 {{roles|length}} 个岗位</summary>{% for role in roles %}<details><summary>{{[role.company,role.role,role.req_id]|select|join(' · ')}}</summary>
 <form method="post" action="/action/description">{{fields(entry.id if entry else 0)}}<input type="hidden" name="role_id" value="{{role.id}}"><textarea name="description" rows="4" placeholder="每行一项岗位要求">{{role.description}}</textarea><button class="outline">保存岗位描述</button></form></details>{% endfor %}</details>{% endif %}
 <h3 id="memory">记忆</h3><small>只保存你亲手确认或填写的内容，不会从邮件里学习。同一范围内新的会替换旧的。</small>
-{% for r in memories %}<form class="line" method="post">{{fields(entry.id if entry else 0)}}<input type="hidden" name="memory" value="{{r.id}}"><small>{{memory_kinds[r.kind]}} · {{r.scope or '全部邮件'}}{{'' if r.active else ' · 已停用'}} · {{r.source}} · {{'最近使用 ' ~ stamp(r.last_used_at) if r.last_used_at else '未使用过'}}</small><p>{{r.content}}</p>
+{% for r in memories %}<form class="line" method="post">{{fields(entry.id if entry else 0)}}<input type="hidden" name="memory" value="{{r.id}}"><small>{{memory_kinds[r.kind]}} · {{r.scope or '全部邮件'}}{{'' if r.active else ' · 已停用'}} · {{r.source}} · {{'最近使用 ' ~ stamp(r.last_used_at) if r.last_used_at else '未使用过'}}</small><p translate="no">{{r.content}}</p>
 <button formaction="/action/memory_{{'off' if r.active else 'on'}}">{{'停用' if r.active else '启用'}}</button> <button formaction="/action/memory_delete">删除</button></form>{% else %}<p>暂无记忆</p>{% endfor %}
 <form method="post" action="/action/memory_add">{{fields(entry.id if entry else 0)}}<select name="kind"><option value="judgement">判断提示（用于邮件分类）</option><option value="preference">回复偏好（用于回复草稿）</option></select>
 <select name="company"><option value="">全部邮件</option>{% for name in roles|map(attribute='company')|unique %}<option>{{name}}</option>{% endfor %}</select><input name="content" maxlength="120" required placeholder="例如：优先引用数据管道相关的经历"><button class="outline">添加记忆</button></form>
