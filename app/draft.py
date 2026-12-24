@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 from . import apply
 from .decision import DANGER
 from .knowledge import PRIVATE, SENSITIVE
+from .model import LOCAL_MODEL
 from .store import dump, get
 
 LIMIT = 30  # questions per job
@@ -123,8 +124,8 @@ def writers():
     if host in LOCAL:
         return {"local": {"host": host, "model": model, "local": True}}
     out = {"large": {"host": host, "model": model, "local": False}}
-    if mine := os.getenv("OMLX_MODEL", "").strip():
-        out["local"] = {"host": urlsplit(own_url()).hostname, "model": mine, "local": True}
+    mine = os.getenv("OMLX_MODEL", "").strip() or LOCAL_MODEL
+    out["local"] = {"host": urlsplit(own_url()).hostname, "model": mine, "local": True}
     return out
 
 

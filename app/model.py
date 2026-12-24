@@ -182,13 +182,16 @@ def rejection(obj, part):
     return None
 
 
+LOCAL_MODEL = "mlx-works/Qwen3.5-9B-oQ4e-mtp"  # when OMLX_MODEL is not set
+
+
 class Qwen:
     def __init__(self, transport=None):
         self.url = os.getenv("OMLX_URL", "http://127.0.0.1:8000/v1")
         u = urlsplit(self.url)
         if u.scheme != "http" or u.hostname not in ("127.0.0.1", "::1") or u.username or u.query or u.fragment:
             raise ValueError("仅支持回环地址")
-        self.name = os.getenv("OMLX_MODEL", "mlx-works/Qwen3.5-9B-oQ4e-mtp")
+        self.name = os.getenv("OMLX_MODEL", "").strip() or LOCAL_MODEL
         self.retry_thinking = int(os.getenv("RETRY_THINKING", "512"))
         self.tokenizer = None
         if os.getenv("OMLX_TOKENIZER"):

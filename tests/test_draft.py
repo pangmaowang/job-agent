@@ -4,6 +4,7 @@ Made-up people. The "remote" model is a small server in this file; nothing leave
 """
 
 import json
+import os
 import tempfile
 import threading
 import unittest
@@ -15,6 +16,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from app import board, draft, store, web
+from app.model import LOCAL_MODEL
 
 URL = "https://jobs.ashbyhq.com/acme/abc-123"
 FACTS = [
@@ -147,6 +149,14 @@ class DraftTests(unittest.TestCase):
         page = self.tagged("personal")
         self.assertIn("只有你能回答", page)
         self.assertNotIn('class="primary write"', page)
+
+    def test_local_writer_needs_no_extra_setting(self):
+        self.two_writers()
+        for name in (None, ""):
+            with patch.dict("os.environ", {} if name is None else {"OMLX_MODEL": name}):
+                if name is None:
+                    os.environ.pop("OMLX_MODEL")
+                self.assertEqual(draft.writers()["local"]["model"], LOCAL_MODEL)
 
     def test_only_a_named_writer_is_used(self):
         self.two_writers()
@@ -300,9 +310,9 @@ class DraftTests(unittest.TestCase):
                 self.assertIn("没有接大模型", self.client.get(f"/?view=board&target={self.lead}").text)
         for url in ("http://api.example.com", "ftp://x", "https://user:pw@api.example.com", "https://"):
             with patch.dict("os.environ", {"WRITER_URL": url}):
-                self.assertIn("open=address", self.ask().headers["location"], url)
+                self.assertIn("open=address", self.ask(by="large").headers["location"], url)
         with patch.dict("os.environ", {"WRITER_URL": "https://api.example.com", "WRITER_KEY": ""}):
-            self.assertIn("open=key", self.ask().headers["location"])
+            self.assertIn("open=key", self.ask(by="large").headers["location"])
         for wrong in ("{", "[1]"):
             with patch.dict("os.environ", {"WRITER_EXTRA": wrong}):
                 self.assertIn("open=extra", self.ask().headers["location"])
