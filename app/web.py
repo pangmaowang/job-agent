@@ -12,7 +12,7 @@ from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 import httpx
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import FileResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -553,6 +553,21 @@ def download_draft(version: int):
         media_type="text/plain",
         headers={"Content-Disposition": f'attachment; filename="{row["kind"]}-{version}.txt"'},
     )
+
+
+@app.post("/ask/warm")
+def warm_up(token: str = Form(""), lang: str = Form("")):
+    """The user clicked into the question box. Failing here is fine: the question itself will tell."""
+    if MODE != "local" or token != TOKEN:
+        raise HTTPException(403)
+    model = Qwen()
+    try:
+        assistant.warm(model, lang == "en")
+    except httpx.HTTPError:
+        pass
+    finally:
+        model.client.close()
+    return {}
 
 
 @app.post("/ask")

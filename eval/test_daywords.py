@@ -50,6 +50,33 @@ class DayWordsTest(unittest.TestCase):
         self.check("next week", MON, "2026-12-28 2027-01-03")
         self.check("this weekend", MON, "2026-12-26 2026-12-27")
 
+    def test_months(self):
+        january, december = "2027-01-01 2027-01-31", "2026-12-01 2026-12-31"
+        for ask in ("1 月有面试吗", "一月份的面试", "interviews in January", "during Jan"):
+            self.check(ask, MON, january)
+        self.check("这个月投了几家", MON, december)
+        self.check("上个月和下个月", MON, "2026-11-01 2026-11-30", january)
+        self.check("last month", MON, "2026-11-01 2026-11-30")
+        # Without a year: the coming months, otherwise the ones just past.
+        self.check("九月投的，十二月投的", MON, "2026-09-01 2026-09-30", december)
+        self.check("2025年3月", MON, "2025-03-01 2025-03-31")
+        self.check("in May 2027", MON, "2027-05-01 2027-05-31")
+
+    def test_parts_of_a_month(self):
+        for ask in ("12 月第一周投了几个", "the first week of December"):
+            self.check(ask, MON, "2026-12-01 2026-12-07")
+        self.check("last week of January", MON, "2027-01-25 2027-01-31")
+        self.check("十二月中旬", MON, "2026-12-11 2026-12-20")
+        self.check("下个月初", MON, "2027-01-01 2027-01-10")
+        self.check("late January", MON, "2027-01-21 2027-01-31")
+        self.check("12月底，上个月底", MON, "2026-12-31", "2026-11-30")
+
+    def test_a_day_is_not_a_month(self):
+        self.check("since Dec 10, after Dec. 12", MON, "2026-12-10", "2026-12-12")
+        self.check("last week", MON, "2026-12-14 2026-12-20")
+        for ask in ("最近 3 个月", "一个月内", "May I see them", "13月"):
+            self.check(ask, MON)
+
     def test_no_dates(self):
         for ask in (
             "Pebble 最近一封邮件说了什么？",

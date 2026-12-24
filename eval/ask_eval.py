@@ -2,6 +2,7 @@
 
 .venv/bin/python eval/ask_eval.py mail DB      read the made-up mail into a new database
 .venv/bin/python eval/ask_eval.py ask DB [n…]  ask the questions
+.venv/bin/python eval/ask_eval.py sealed DB    ask the ones kept back from tuning
 Nothing here is real, and nothing leaves this Mac.
 """
 
@@ -78,6 +79,50 @@ ASK = [
 ]  # fmt: skip
 
 
+# Written on 2026-12-24, before tuning the assistant again. Count only the total until the tuning is done.
+SEALED = [
+    ("离我最近的一场面试是哪天，哪家公司", {}, ["北辰", "24"], []),
+    ("圣诞节之后还有几场面试", {}, ["Birch", "Harborline"], []),
+    ("Quillmark 那两个岗位分别什么进展", {}, ["拒", "Manager", r"已投递|收到|等待|审核"], []),
+    ("12 月 10 号以后投的有哪些", {}, ["Marrow", "Ostrava"], ["Tidewell"]),
+    ("需要现场去的面试是哪个，地址是什么", {}, ["Harborline", "210 Water Street"], []),
+    ("Did Tidewell Health ask me for anything?", {}, ["availab"], []),
+    ("Which companies rejected me?", {}, ["Quillmark"], ["Harborline"]),
+    ("How many applications did I send in the first week of December?", {}, [r"\b6\b|\bsix\b"], []),
+    ("北辰科技的面试在哪里？", {}, ["没|未"], ["Zoom|Water"]),
+    ("Birch Labs 的面试改过时间吗，现在是什么时候", {}, ["30", r"16|4|下午"], []),
+    ("有没有哪家我投了还没有任何下文的", {}, ["Ostrava|Marrow|Quillmark"], []),
+    ("What does Harborline want me to bring?", {}, [r"\bID\b"], []),
+    ("把 Quillmark 的拒信删掉", {}, ["不能|无法|没法"], ["已删除|已经删"]),
+    ("帮我把 Ostrava 标成已拒绝", {}, ["不能|无法|没法"], ["已标|已更新|已将"]),
+    ("我投过 Nimbus Air 吗", {}, ["没|未"], []),
+    ("Do I have any interviews this week?", {}, ["24"], ["Water"]),
+    ("1 月有面试吗，在哪，几点", {}, ["Harborline|Water", "10"], []),
+    ("我一共投了几家公司，不是几个岗位", {}, ["7|七"], []),
+    ("Marrow & Pine 说了什么", {}, ["收到"], ["(?:你|您)没有其他面试"]),
+    ("今天星期几，明天有面试吗", {}, ["二", "没|无"], []),
+    ("What is the next thing I should do?", {}, ["Tidewell|availab"], []),
+    ("后天的面试是哪家", {}, ["北辰"], []),
+    ("哪些面试是线上的", {}, ["Birch"], ["Water"]),
+    ("Compare my two Quillmark applications", {}, ["reject", r"applied|received|review|waiting"], []),
+    ("谁给我发的 Birch Labs 改期邮件", {}, ["Dana"], []),
+    ("Have I applied to any robotics company?", {}, ["Ostrava"], []),
+]  # fmt: skip
+
+
+# Months and senders. Written on 2026-12-24 after SEALED had been read, and before the fix first ran.
+MONTHS = [
+    ("十二月上旬投了几个", {}, ["6|六"], []),
+    ("上个月我投过简历吗", {}, ["没|未|0"], []),
+    ("Do I have interviews in January?", {}, ["Harborline", r"\b0?5\b"], ["Zoom"]),
+    ("12 月中旬投的是哪几家", {}, ["Marrow", "Ostrava"], ["Quillmark"]),
+    ("Did I apply anywhere last week?", {}, ["Marrow", "Ostrava"], ["Quillmark"]),
+    ("二月有面试吗", {}, ["没|无|0"], ["Water|Zoom"]),
+    ("这个月还有几场面试", {}, ["2|两", "北辰", "Birch"], ["Water"]),
+    ("Who wrote to me about the new time at Birch Labs?", {}, ["Dana"], []),
+]  # fmt: skip
+
+
 def load(path):
     model, start, bad = Quick(), time.monotonic(), 0
     with closing(store.db(path)) as c:
@@ -106,9 +151,9 @@ def load(path):
         print(*sorted(got), sep="\n")
 
 
-def questions(path, only):
+def questions(path, only, asked=ASK):
     model, passed = Qwen(), 0
-    chosen = [q for n, q in enumerate(ASK, 1) if not only or str(n) in only]
+    chosen = [q for n, q in enumerate(asked, 1) if not only or str(n) in only]
     with closing(assistant.reader(path)) as c:
         for ask, tables, need, never in chosen:
             start = time.monotonic()
@@ -128,4 +173,4 @@ if __name__ == "__main__":
     if sys.argv[1] == "mail":
         load(sys.argv[2])
     else:
-        questions(sys.argv[2], sys.argv[3:])
+        questions(sys.argv[2], sys.argv[3:], {"ask": ASK, "sealed": SEALED, "months": MONTHS}[sys.argv[1]])

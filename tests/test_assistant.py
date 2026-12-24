@@ -327,7 +327,7 @@ class Ask(unittest.TestCase):
         self.job(1, "interview", label="interview_confirmed",
                  interview_at="2027-04-06T14:00:00-04:00", interview_place="线上 · Zoom（链接见原信）")  # fmt: skip
         self.job(2, "scheduling", label="interview_invite", role="面试中")
-        out, model = self.ask(("list_interviews", {}), "Two", question="Which interviews do I have?")
+        out, model = self.ask("Two", question="Which interviews do I have?")
         self.assertNotRegex(model.seen[0]["content"], r"[\u4e00-\u9fff]")
         shown = json.loads(model.seen[-1]["content"])["rows"]
         self.assertEqual(
@@ -443,6 +443,47 @@ class Ask(unittest.TestCase):
         out, _ = self.ask("我查了，没有", "真的没有")
         self.assertIn("没有查询你的数据", out["answer"])
 
+    def test_code_runs_the_lookup_a_question_plainly_needs(self):
+        self.job(1)
+        self.job(2, company="Birch Labs")
+        lists = {"list_applications": "投递", "list_interviews": "面试", "list_tasks": "待办", "read_company": "邮件"}
+        for question, want in (
+            ("我现在投了哪些，有几个面试", ["list_applications", "list_interviews"]),
+            ("Where have I applied so far?", ["list_applications"]),
+            ("还有什么要做的？", ["list_tasks"]),
+            ("Birch Labs 最近说了什么", ["read_company"]),
+            # A condition, a date or a change to make: the model reads the question itself.
+            ("下周有哪些面试", []),
+            ("哪些公司投了两周还没回我", []),
+            ("哪些被拒了？", []),
+            ("我投了 Google 吗", []),
+            ("帮我给 Birch Labs 发封邮件说我会迟到", []),
+            ("Which interviews did I have before June?", []),
+        ):
+            out, model = self.ask("好", "好", question=question)
+            calls = [c["function"]["name"] for m in model.seen for c in m.get("tool_calls", [])]
+            self.assertEqual(calls, want, question)
+            self.assertEqual([t["title"] for t in out["tables"]], [lists[n] for n in want], question)
+
+    def test_a_long_list_comes_with_counts_and_a_reminder_not_to_repeat_it(self):
+        for n in range(4):
+            self.job(n, company="Birch Labs" if n < 2 else f"Company {n}")
+        with self.c:
+            store.enqueue(self.c, ACCOUNT, mail("Still waiting", "waiting"))
+        _, model = self.ask("好", question="我现在投了哪些")
+        found = json.loads(next(m["content"] for m in model.seen if m.get("role") == "tool"))
+        self.assertEqual((found["total"], found["companies"]), (4, 3))
+        self.assertEqual(found["how_to_answer"], assistant.SEEN)
+        self.assertIn("still being processed", found["note"])
+        _, model = self.ask(("list_applications", {}), "好", question="我投了 Google 吗")
+        self.assertNotIn(assistant.SEEN, json.dumps(model.seen, ensure_ascii=False))
+
+    def test_the_model_can_still_look_further(self):
+        self.job(1)
+        out, model = self.ask(("list_applications", {}), "共 1 个", question="有几个面试")
+        self.assertEqual([t["title"] for t in out["tables"]], ["面试", "投递"])
+        self.assertEqual(out["answer"], "共 1 个")
+
     def test_endless_calls_still_end(self):
         out, _ = self.ask(*[("list_tasks", {})] * 9)
         self.assertEqual(len(out["tables"]), 1)
@@ -476,6 +517,8 @@ class Ask(unittest.TestCase):
             self.assertEqual((r.status_code, r.json()["answer"]), (200, "一个"))
             self.assertEqual(sum(m["role"] == "assistant" and m["content"] == "a" for m in script.seen), 2)
             self.assertEqual(client.post("/ask", data=dict(form, token="x")).status_code, 403)
+            self.assertEqual(client.post("/ask/warm", data=dict(form, token="x")).status_code, 403)
+            self.assertEqual(client.post("/ask/warm", data=form).status_code, 200)
             self.assertEqual(client.post("/ask", data=dict(form, ask=" ")).status_code, 400)
             self.assertEqual(client.post("/ask", data=dict(form, history="{")).status_code, 400)
             with patch.object(web, "MODE", "rules"):

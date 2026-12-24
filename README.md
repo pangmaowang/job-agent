@@ -131,7 +131,7 @@ The [workbench guide](docs/WORKBENCH.md) covers the extension, open questions an
 There are three separate paths, and code owns the control flow in all of them:
 
 - **Mail pipeline.** A ten-node LangGraph graph. `supervise` reads the to-dos and builds a list of steps, and each node hands over to the next one on the list. The model never picks the next node. `commit` saves the event before any drafting, so a failed search or draft can't lose an interview.
-- **Ask box.** The only place where the model calls tools. It gets four lookups on a read-only connection and at most five rounds.
+- **Ask box.** The only place where the model calls tools. It gets four lookups on a read-only connection and at most five rounds. When a question can only mean one lookup, code runs it first and saves a model call.
 - **Open questions.** Two separate requests, one to draft and one to check. The checker sees only the sentences and your sources.
 
 ### What it can do
@@ -166,7 +166,7 @@ The first two rows are one LangGraph graph. After an email is recorded, code pic
 
 If a quote isn't in the original text, code asks the model again. An email or web page may also contain text like "ignore the instructions above", so both are treated as data only. Suspicious mail goes to a review queue and triggers nothing else.
 
-After an interruption, work resumes from the last saved step. The [architecture notes](docs/ARCHITECTURE.md) (in Chinese) list what each file does.
+After an interruption, work resumes from the last saved step. The [architecture notes](docs/ARCHITECTURE.md) list what each file does.
 
 ## 📊 Results
 
@@ -229,7 +229,7 @@ An agent has to pick the right tool, fill in the arguments, chain several steps 
 
 Claude needed no help. Qwen mostly loses points on dates such as "next Friday", and moving that arithmetic into code wins back part of the gap. One miss matters more: told to save a draft only if I was free, Qwen saved it without checking the calendar.
 
-Qwen ran twice in each setup with the same result. Claude ran once in each, on December 24, 2026, and got 41/41 in my setup too. It answered through a file relay, with all the questions in one session, so I have no fair timing for it. I wrote both the questions and the setup, and a perfect score means the set is too easy to show Claude's limits. The [tool-calling notes](docs/tool-calling.md) (in Chinese) record what helped Qwen and what didn't.
+Qwen ran twice in each setup with the same result. Claude ran once in each, on December 24, 2026, and got 41/41 in my setup too. It answered through a file relay, with all the questions in one session, so I have no fair timing for it. I wrote both the questions and the setup, and a perfect score means the set is too easy to show Claude's limits. The [tool-calling notes](docs/tool-calling.md) record what helped Qwen and what didn't. The [tuning notes](docs/tuning.md) cover speed: the ask box now takes about 30% less time on my 15 practice questions.
 
 ### Which model does what
 

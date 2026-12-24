@@ -5,20 +5,13 @@ from datetime import date, timedelta
 
 ZH = {c: i for i, c in enumerate("一二三四五六日")} | {"天": 6}
 EN = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
-MONTHS = [
-    "january",
-    "february",
-    "march",
-    "april",
-    "may",
-    "june",
-    "july",
-    "august",
-    "september",
-    "october",
-    "november",
-    "december",
-]
+MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+MONTH = (
+    r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?"
+    r"|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
+)
+ZHMONTH = ("一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二")
+ORDER = {"first": 1, "second": 2, "third": 3, "fourth": 4, "last": 5} | {c: n for n, c in enumerate("一二三四", 1)}
 WEEK = r"(?:周|星期|礼拜)"
 NUMBER = r"(\d{1,2})"
 PATTERN = re.compile(
@@ -29,12 +22,19 @@ PATTERN = re.compile(
             r"(?P<zhend>(?P<endweek>(?<!一)下下个?|下个?|这个?|本)?周末)",
             rf"(?P<zhwhole>(?P<wholeweek>(?<!一)下下个?|下个?|这个?|本|上个?){WEEK})(?!末)",
             r"\b(?P<enday>(?:(?P<enweek>this|next|last)\s+)?(?P<enname>" + "|".join(EN) + r"))\b",
-            r"\b(?P<enwhole>(?P<enwholeweek>this|next)\s+(?P<enunit>weekend|week))\b",
+            r"\b(?P<enwhole>(?P<enwholeweek>this|next|last)\s+(?P<enunit>weekend|week))\b"
+            rf"(?!\s+(?:of|in)\s+{MONTH}\b)",
             r"(?P<zhlast>(?P<lastmonth>下个?月|这个?月|本月)?的?(?:月底|最后一天))",
             r"(?P<zhdate>(?:(?P<year>\d{4})\s*年\s*)?(?:(?P<month>\d{1,2})\s*月|(?P<relmonth>下个?月|这个?月|本月))?\s*(?P<day>\d{1,2})\s*[号日])",
-            r"\b(?P<endate>(?P<enmonth>"
-            + "|".join(MONTHS)
-            + r")\s+(?P<enmday>\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(?P<enyear>\d{4}))?)\b",
+            rf"\b(?P<endate>(?P<enmonth>{MONTH})\.?"
+            r"\s+(?P<enmday>\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(?P<enyear>\d{4}))?)\b",
+            # A whole month or a part of one. "May" alone is too often the verb, so English needs a word before it.
+            r"(?P<zhspan>(?:(?P<spanyear>\d{4})\s*年\s*)?(?:(?P<spanmonth>\d{1,2}|十[一二]?|(?<!十)[一二三四五六七八九])\s*月"
+            r"|(?P<spanrel>下个?|这个?|本|上个?)月)份?的?(?P<zhpart>上旬|中旬|下旬|初|底|最后一天|第[一二三四][周个](?:星期|礼拜)?)?)",
+            r"\b(?P<enspan>(?:(?P<enorder>first|second|third|fourth|last)\s+week\s+(?:of|in)|(?P<enpart>early|mid|late)"
+            r"|in|of|during|since|from|for|until|before|after|by)[\s-]+"
+            rf"(?P<enspanmonth>{MONTH})(?:,?\s+(?P<enspanyear>\d{{4}}))?)\b(?!\.?\s+\d)",
+            r"\b(?P<enrel>(?P<enrelword>this|next|last)\s+month)\b",
         )
     ),
     re.IGNORECASE,
@@ -67,6 +67,31 @@ def safe(year, month, day):
         return date(year, month, day)
     except ValueError:
         return None
+
+
+def month_near(today, month, year=None):
+    """The first of that month. Without a year: the latest one that starts at most four months ahead."""
+    if year:
+        return safe(int(year), month, 1)
+    return max(
+        d for y in (-1, 0, 1) if (d := safe(today.year + y, month, 1)) and d <= today + timedelta(days=120)
+    )  # fmt: skip
+
+
+def part_of(first, order=None, part=None):
+    """(start, end) of the month that starts on first, or of the asked part of it."""
+    end = month_start(first, 1) - timedelta(days=1)
+    if order == 5:
+        return end - timedelta(days=6), end
+    if order:
+        return first + timedelta(days=7 * order - 7), first + timedelta(days=7 * order - 1)
+    if part in ("底", "最后一天"):
+        return end, end
+    if part in ("初", "上旬", "early"):
+        return first, first.replace(day=10)
+    if part in ("中旬", "mid"):
+        return first.replace(day=11), first.replace(day=20)
+    return first.replace(day=21) if part in ("下旬", "late") else first, end
 
 
 def resolve(m, today):
@@ -107,7 +132,21 @@ def resolve(m, today):
             first = month_start(today, shift)
             day = safe(first.year, first.month, n)
         return (day, day) if day else None
-    month = MONTHS.index(g["enmonth"].lower()) + 1
+    if g["zhspan"]:
+        if g["spanrel"]:
+            first = month_start(today, weeks(g["spanrel"]))
+        else:
+            n = g["spanmonth"]
+            n = int(n) if n.isdigit() else ZHMONTH.index(n) + 1
+            first = month_near(today, n, g["spanyear"]) if 1 <= n <= 12 else None
+        part = g["zhpart"] or ""
+        return first and part_of(first, ORDER[part[1]] if part.startswith("第") else None, part)
+    if g["enspan"]:
+        first = month_near(today, MONTHS.index(g["enspanmonth"][:3].lower()) + 1, g["enspanyear"])
+        return part_of(first, ORDER.get((g["enorder"] or "").lower()), (g["enpart"] or "").lower())
+    if g["enrel"]:
+        return part_of(month_start(today, weeks(g["enrelword"])))
+    month = MONTHS.index(g["enmonth"][:3].lower()) + 1
     day = safe(int(g["enyear"] or today.year), month, int(g["enmday"]))
     if day and not g["enyear"] and (today - day).days > 60:
         day = safe(today.year + 1, month, int(g["enmday"]))

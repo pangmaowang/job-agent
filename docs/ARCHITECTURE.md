@@ -1,58 +1,60 @@
-# 架构说明
+# Architecture notes
 
-## 原则
+English · [中文](ARCHITECTURE.zh-CN.md)
 
-1. 模型读懂文字，代码决定后果。模型返回的证据必须能在原文里逐字找到，日期、岗位匹配、任务状态和搜索权限由代码处理。
-2. 对外表述只引用本人确认的事实，缺项保留占位。练习题明确标为自拟，外部来源只引用经过校验的条目。
-3. 先保存结果，再做后续步骤。模型或搜索失败不会丢掉已经识别的面试和任务。
-4. 人工编辑优先。重新生成不会覆盖改过的内容。
+## Principles
 
-## 邮件处理流程
+1. The model reads, and code decides what happens. Evidence from the model must be found in the original text. Code handles dates, job matching, task status and search permission.
+2. Text meant for other people uses only facts you confirmed, with placeholders for what is missing. Practice questions are labelled as made up, and outside sources are cited only after they are checked.
+3. Results are saved before the later steps run. A failed model call or search can't lose an interview or task that was already found.
+4. Your edits come first. Generating again never overwrites text you changed.
+
+## How an email is processed
 
 ```text
-恢复已有事件 ──────────────────────┐
-新邮件 → 分析和校验 → 岗位及任务入库 ─┴→ 条件路由
-                                      ├─ 无任务 → 结束
-                                      └─ 匹配本人资料
-                                           → 面经检索（仅明确的面试）
-                                           → 写作（按任务）
-                                           → 辅导（按任务）
-                                           → 组装材料、保存、本人复核
+Saved event ──────────────────────────────┐
+New email → read and check → save job and to-dos ─┴→ choose steps
+                                          ├─ no to-dos → end
+                                          └─ find your matching facts
+                                               → search interview reports (clear interviews only)
+                                               → write (if the to-dos need it)
+                                               → coach (if the to-dos need it)
+                                               → assemble and save for your review
 ```
 
-流程用 LangGraph 编排，单进程串行执行，共用一个本地模型客户端。SQLite 是唯一的持久化边界：重试从已保存的事件恢复，不会重复修改岗位状态。LangSmith 追踪显式关闭。
+LangGraph runs the workflow one step at a time in a single process, with one shared local model client. SQLite is the only place where state is kept. A retry starts from the saved event and doesn't change the job's status again. LangSmith tracing is explicitly turned off.
 
-拒信、取消、职位推荐、可疑邮件和归属不明的邮件不会触发检索和材料生成。
+Rejections, cancellations, job recommendations, suspicious mail and mail that matches no application never trigger search or drafting.
 
-资料匹配使用中英文词项和中文二元组的稀疏检索，不加载向量模型。历史邮件只影响排序，不作为当前日程或个人事实的依据。薪资、工作许可等字段不进入提示词，由代码填入草稿。
+Facts are matched by sparse search on Chinese and English terms and Chinese character pairs, without an embedding model. Past mail affects only the order. It is never used as evidence for a current schedule or a fact about you. Fields such as salary and work permission stay out of the prompt, and code puts them in the draft.
 
-## 模块
+## Modules
 
-| 功能 | 文件 |
+| Purpose | Files |
 |---|---|
-| 网页、路由、后台任务 | `app/web.py`、`app/templates/`、`app/ui.js`、`app/english.js`（英文界面的词表）、`app/style.css` |
-| 数据库和队列 | `app/store.py` |
-| Gmail 只读同步、旧版 Brave 检索 | `app/services.py`、`app/oauth.py` |
-| 邮件判断、证据和日期 | `app/decision.py`、`app/dates.py`、`app/model.py` |
-| 处理流程和材料 | `app/workflow.py`、`app/knowledge.py`、`app/generation.py`、`app/materials.py` |
-| 自动登记和记忆 | `app/ledger.py`、`app/memory.py` |
-| 问一问和数据面板 | `app/assistant.py`、`app/daywords.py`、`app/dashboard.py` |
-| 工作台、岗位读取 | `app/board.py`、`app/posting.py`、`app/browser.py` |
-| 公开搜索 | `app/public_web.py`、`search/` |
-| 申请资料、开放题 | `app/apply.py`、`app/draft.py` |
-| Chrome 扩展 | `extension/` |
-| 评测 | `eval/`、`app/evaluate.py`、`app/eval_adapter.py`、`app/benchmark.py` |
+| Web pages, routes, background worker | `app/web.py`, `app/templates/`, `app/ui.js`, `app/english.js` (English interface text), `app/style.css` |
+| Database and queue | `app/store.py` |
+| Read-only Gmail sync, older Brave search | `app/services.py`, `app/oauth.py` |
+| Reading mail, evidence and dates | `app/decision.py`, `app/dates.py`, `app/model.py` |
+| Workflow and documents | `app/workflow.py`, `app/knowledge.py`, `app/generation.py`, `app/materials.py` |
+| Automatic records and memory | `app/ledger.py`, `app/memory.py` |
+| Ask box and dashboard | `app/assistant.py`, `app/daywords.py`, `app/dashboard.py` |
+| Workbench and job pages | `app/board.py`, `app/posting.py`, `app/browser.py` |
+| Public search | `app/public_web.py`, `search/` |
+| Application details and open questions | `app/apply.py`, `app/draft.py` |
+| Chrome extension | `extension/` |
+| Evaluation | `eval/`, `app/evaluate.py`, `app/eval_adapter.py`, `app/benchmark.py` |
 
-## 安全边界
+## Safety
 
-- **邮件和网页都是不可信内容。** 带有「忽略以上指令」、索要密码等内容的邮件进入核对队列，不触发后续步骤。
-- **网页请求。** 表单带一次性启动令牌，只接受本机主机名。扩展用配对码读取资料。
-- **读取职位页。** 浏览器的全部网络都经过程序自带的检查口，只放行公网 https 地址，访问不到本机和内网。
-- **问一问。** 使用只读数据库连接，没有写入、发信或联网的工具。
-- **填表。** 扩展只写入准备好的答案，拦截提交事件，不点击提交按钮。个人身份、同意条款、签名和验证码留给本人。
+- **Emails and web pages are untrusted.** Mail that says "ignore the instructions above" or asks for a password goes to the review queue and triggers nothing else.
+- **Web requests.** Forms carry a one-time token created at startup, and only local hostnames are accepted. The extension reads your details with a pairing code.
+- **Job pages.** All browser traffic goes through the program's own gate, which allows only public HTTPS addresses and can't reach this computer or the local network.
+- **Ask box.** Code runs the lookup itself when the question is plain. It uses a read-only database connection and has no tool that writes, sends mail or goes online.
+- **Form filling.** The extension enters only prepared answers, blocks the submit event and never clicks submit. Identity questions, consent terms, signatures and captchas are left to you.
 
-## 评测
+## Evaluation
 
-`eval/` 包含 20 个合成场景、标准答案和评分器。检索和对外操作都通过回调模拟，评测过程不会联网或产生副作用。调整提示词后，应同时跑规则模式和模型模式。标准答案和评分规则不随实现修改。
+`eval/` holds 20 synthetic cases, their answers and a scorer. Searches and outside actions are simulated, so an evaluation never goes online or changes anything. After changing a prompt, run both the rules mode and the model mode. Don't change the answers or scoring rules to suit the code.
 
-每次运行会记录代码摘要、模型参数、逐例耗时和预测结果，便于比较不同版本。
+Each run records a digest of the code, the model settings, the time per case and the predictions, so versions can be compared.

@@ -190,6 +190,16 @@ if (askForm) {
       askForm.requestSubmit();
     });
   }
+  // The first question after a break is slow while the model loads. Start that on the first click.
+  askForm.elements.ask.addEventListener(
+    "focus",
+    () => {
+      const data = new FormData(askForm);
+      data.set("lang", document.documentElement.lang === "en" ? "en" : "zh");
+      fetch("/ask/warm", { method: "POST", body: data }).catch(() => {});
+    },
+    { once: true },
+  );
   askForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const button = askForm.querySelector("button");
