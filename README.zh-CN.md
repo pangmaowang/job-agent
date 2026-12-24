@@ -111,16 +111,22 @@ make local
 ## 工作原理
 
 ```mermaid
-flowchart LR
-  G[Gmail<br>只读] --> Q[Qwen<br>类别 + 原文]
-  Q --> V{代码<br>核对}
-  V -->|通过| D[(SQLite<br>记录)]
-  V -->|拿不准| Y[你来定]
-  Y --> D
-  P[职位链接] --> D
-  D --> W[Qwen<br>起草]
-  W --> C[你修改<br>并确认]
-  C --> E[扩展<br>填申请表]
+flowchart TB
+  subgraph A [读邮件]
+    direction LR
+    G[Gmail<br>只读] --> Q[Qwen<br>类别 + 原文]
+    Q --> V{代码<br>核对}
+    V -->|通过| D[(SQLite<br>记录)]
+    V -->|拿不准| Y[你来定]
+    Y --> D
+  end
+  subgraph B [投简历]
+    direction LR
+    P[职位链接] --> W[Qwen<br>起草]
+    W --> C[你修改<br>并确认]
+    C --> X[扩展<br>填申请表]
+  end
+  A --> B
 ```
 
 模型负责读懂文字，后面的事由代码来做。Qwen 每下一个判断都要抄一句原文，代码在邮件里逐字找，找不到就让它重来。日期换算、岗位匹配和状态变更不经过模型，它也拿不到发信和写数据库的权限。

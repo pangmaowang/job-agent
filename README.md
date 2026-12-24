@@ -111,16 +111,22 @@ The [workbench guide](docs/WORKBENCH.md) (in Chinese) covers the extension, open
 ## How it works
 
 ```mermaid
-flowchart LR
-  G[Gmail<br>read-only] --> Q[Qwen<br>label + quote]
-  Q --> V{Code<br>checks it}
-  V -->|ok| D[(SQLite<br>records)]
-  V -->|unsure| Y[You decide]
-  Y --> D
-  P[Job link] --> D
-  D --> W[Qwen<br>drafts]
-  W --> C[You edit<br>and confirm]
-  C --> E[Extension<br>fills the form]
+flowchart TB
+  subgraph A [Reading email]
+    direction LR
+    G[Gmail<br>read-only] --> Q[Qwen<br>label + quote]
+    Q --> V{Code<br>checks it}
+    V -->|ok| D[(SQLite<br>records)]
+    V -->|unsure| Y[You decide]
+    Y --> D
+  end
+  subgraph B [Applying for a job]
+    direction LR
+    P[Job link] --> W[Qwen<br>drafts]
+    W --> C[You edit<br>and confirm]
+    C --> X[Extension<br>fills the form]
+  end
+  A --> B
 ```
 
 The model reads, and code handles what follows. For every judgement, Qwen has to quote a sentence from the email. Code looks for that sentence in the original text and asks again if it isn't there. Date conversion, job matching and status changes never go through the model, which has no way to send mail or write to the database.
