@@ -117,7 +117,7 @@ Turn on syncing on the Settings page (设置与资料). The first sync reads the
 > [!WARNING]
 > Both sites receive data before you press submit. Ashby saves fields as they are filled in, and Greenhouse uploads the resume as soon as it is attached.
 
-The [workbench guide](docs/WORKBENCH.md) (in Chinese) covers the extension, open questions and public search.
+The [workbench guide](docs/WORKBENCH.md) covers the extension, open questions and public search.
 
 ## 🧠 How it works
 

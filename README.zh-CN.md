@@ -117,7 +117,7 @@ make local
 > [!WARNING]
 > 这两个网站在你点提交之前就会收到资料。Ashby 边填边保存，Greenhouse 在附上简历时就会上传。
 
-扩展、开放题和公开搜索的用法写在[工作台说明](docs/WORKBENCH.md)里。
+扩展、开放题和公开搜索的用法写在[工作台说明](docs/WORKBENCH.zh-CN.md)里。
 
 ## 🧠 工作原理
 

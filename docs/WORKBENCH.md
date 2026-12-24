@@ -1,87 +1,93 @@
-# Job Agent 申请工作台
+# Job Agent workbench
 
-在项目目录运行 `make rules`，打开 [申请工作台](http://127.0.0.1:8765/?view=board)。已有本机 oMLX 服务时可改用 `make local`。两种模式各自保存 SQLite 数据，首次打开时创建 leads 和 versions 表。演示模式继续使用隔离样本。请勿让多个进程同时运行同一个模式。
+English · [中文](WORKBENCH.zh-CN.md)
 
-## 准备一份申请
+Run `make rules` in the project folder and open the [workbench](http://127.0.0.1:8765/?view=board). If the local oMLX server is already running, you can use `make local` instead. The two modes keep separate SQLite databases, and the workbench tables are created the first time you open it. Demo mode still uses its own isolated samples. Don't run two processes in the same mode at once.
 
-1. 打开「设置与资料」，每行填入一条可公开引用的项目事实。要生成英文材料时，建议用英文原句。展开「本人确认的填表资料与简历抬头」，仅录入希望填入申请页的联系方式。
-2. 在工作台的「简历原版」粘贴确认过的文本。可在项目经历位置留一个 `[PROJECTS]`，生成时会替换为匹配经历。如果没有标记，匹配经历放在原版末尾。未提供原版时生成含教育和工作履历占位符的文本草稿。不会解析或修改已有的 Word、PDF 文件。
-3. 选择「新增岗位」，填写公司和岗位，按行粘贴职位要求。发现列表中的职位请先打开原始职位，核对显示名称并保存 JD。网页摘要只用于本地匹配，不能直接成为 JD。
-4. 保存要求后点击「生成草稿」。在「查看原稿依据」核对项目原句、原版和 JD 摘录。点「另存编辑」只保存当前文档，另一份未保存的修改会保留在页面上。重新生成前请保存全部修改。下载按钮导出已保存的纯文本。重新生成从最新原版和已确认事实开始，早期原稿和人工稿仍可打开。请检查英文语法、重复段落和所有占位符。
-5. 亲自投递后，在职位页展开「投递后登记」，核对职位编号再登记。该操作只在本机记录已投递状态。邮件详情和岗位页面互相链接。
+The button at the top right switches the interface to English. This guide uses the English names. The extension's popup is only in Chinese, so its buttons appear here with a translation.
 
-本地模型只在限定的事实编号中选择，最多五条。候选来自本地检索，最多十二条，JD 最多八条，每条不超过 400 字。缺少合格的 JD、事实、模型服务或有效输出时使用本地匹配或占位符。不会把原版简历、联系方式、私有问答直接放入选材提示。修改后的稿件不会被自动学习。个人资料、版本与联系方式保存在本机未加密数据库中，清理该模式数据库时会一并删除。
+## Prepare an application
 
-## Chrome 填表助手
+1. Open **Settings** and enter project facts you are happy to share, one per line. For English documents, write the facts in English. Under **Contact details for forms and the resume header**, enter only the details you want on application pages.
+2. Paste a resume you have checked into **Base resume** on the workbench. Put `[PROJECTS]` where the matching experience should go. Without that marker it is added at the end. Without a base resume, you get a text draft with placeholders for education and work history. Existing Word and PDF files are never read or changed.
+3. Choose **Add job**, then enter the company and role and paste the requirements, one per line. For a job from the search list, open the original posting first, check the name and save its description. A search snippet is used only for local matching and can't stand in for the description.
+4. Save the requirements, then click **Write drafts**. **What the draft is based on** shows the facts, base resume and job description lines behind it. **Save as new version** saves only the current document, and unsaved changes to the other one stay on the page. Save everything before you draft again. The download button exports the saved plain text. A new draft always starts from the latest base resume and confirmed facts, and older versions stay available. Check the grammar, repeated paragraphs and every placeholder.
+5. After you apply, open **Record it after you apply** on the job page, check the job number and record it. This only marks the job as applied on your computer. The email and job pages link to each other.
 
-只填写，不提交。答案只来自「申请工作台 → 申请资料」，不经过模型。
+The local model can only choose from numbered facts, five at most. Local search picks up to 12 candidate facts and 8 lines of the job description, each no longer than 400 characters. If the description, facts, model or model output isn't usable, the program falls back to local matching or placeholders. Your base resume, contact details and private answers never go into this prompt, and it doesn't learn from your edits. Your details and every version sit in an unencrypted database on your computer, and deleting that mode's database deletes them too.
 
-**第一次使用**
+## Chrome form filler
 
-1. 在「申请资料」里填联系方式，上传简历 PDF（5MB 以内），写好常见问题的答案。没写的问题不会代答。
-2. 打开 `chrome://extensions`，启用开发者模式，选择「加载已解压的扩展程序」，选中项目中的 [extension 目录](../extension)。更新代码后在扩展管理页重新加载。
-3. 在「连接 Chrome 填表助手」生成配对码，粘贴到扩展弹窗，只需一次。重新生成后旧码失效。
+It fills forms and never submits them. Answers come only from **Application details** and from open answers you confirmed. No model runs while it fills.
 
-**每次投递**
+### Set it up once
 
-1. 从工作台的职位页点「去申请」，打开申请页后点扩展图标，再点「填写这一页」。
-2. 处理页面上标黄的问题，逐项核对，然后自己提交。分步的页面，每一步再点一次。
+1. In **Application details**, enter your contact details, upload your resume as a PDF (5 MB or less) and answer the common questions. It won't answer a question you left blank.
+2. Open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and select the project's [extension folder](../extension). Reload it there after you update the code.
+3. Create a pairing code under **Connect the Chrome form filler** and paste it into the extension's popup. You only do this once. A new code cancels the old one.
 
-**记住手填的答案**
+### For each application
 
-补完标黄的问题后，再点扩展图标，点「记住我手填的答案」。它只读取页面，列出还没存过的答案，勾选并保存后，下次遇到同样的问题会自动填。短答案默认勾选，长答案要自己勾。
+1. Click **Apply** on the job page in the workbench. On the application page, click the extension's icon, then **填写这一页** (Fill this page).
+2. Deal with the questions marked yellow, check every answer and submit the form yourself. On a form with several steps, click it again at each step.
 
-- 能对应到固定资料的（法定名、公司、学校、美国工作许可等）存到那一项，其余按原题存进「其他问题」，最多 200 条，都可以在「申请资料」里改或删。已经准备好的固定资料不会被覆盖。
-- 不会记：个人信息和各类声明、同意条款、固定资料以外的工作许可问题，以及换一家公司答案可能不同的题，如「为什么想来」、薪资、入职时间、搬迁和到岗。弹窗会列出没记的题和原因。
-- 「申请资料」页面打开后，如果扩展又存了新答案，旧页面不能直接保存，要先刷新。
+### Remember answers you typed
 
-- 支持 `job-boards.greenhouse.io`、`boards.greenhouse.io` 和 `jobs.ashbyhq.com` 的标准职位路径。嵌在公司官网里的申请表和其他网站要手填。
-- **填写时网站就可能收到内容**：实测 Ashby 会边填边保存，Greenhouse 会在附上简历时立即上传，都不等点提交。
-- 已有内容的栏目不改。种族、性别、残障、退伍军人、犯罪记录、同意条款、签名和验证码始终留给本人。问美国以外的工作许可、一题问两件事，或选项对不上时，也留给本人。
-- 工作许可和签证担保的答案按美国准备。题目没写明美国，又不能从页面确认岗位在美国时，留给本人；岗位不只在美国时，薪资、到岗和搬迁也留给本人。
-- 常用名、法定姓名、目前的公司和职位、学校、学位和专业，只在整道题就是问这一项时填写，不会从联系方式里推测。法定姓名请照证件写。
-- 「你是否住在美国（或加拿大、墨西哥）」由居住国家得出，只在居住国家是美国时答「是」，其余留给本人。是否在这家公司工作过，始终留给本人。
-- 公司名下的职位链接有时会跳到公司自己的网站，或已经下线，这两种都不能自动填。
-- 求职信只有在本人编辑保存过、且没有占位符时才会附上。
-- 填写期间拦截页面的提交事件，脚本也不点任何提交类按钮。「记住」只读取，不改页面。
-- 权限只有 activeTab、scripting、storage，以及访问本机 Job Agent。资料通过配对码从本机读取，不走剪贴板；扩展只保存配对码。
+After you finish the yellow questions, open the extension again and click **记住我手填的答案** (Remember what I typed). It reads the page and lists answers it hasn't saved. The ones you tick are filled in the next time the same question comes up. Short answers are ticked already, and long ones you tick yourself.
 
-## 可选的免费公开搜索
+- Answers that match a fixed field, such as legal name, employer, school or US work permission, are saved there. The rest are saved under **Other questions** with the original wording, up to 200. You can change or delete all of them in **Application details**. A fixed field you already filled in is never overwritten.
+- It doesn't remember personal details, declarations, consent terms or work permission questions outside the fixed fields. It also skips questions whose answer may change by company, such as why you want to join, salary, start date, relocation and office days. The popup lists what it skipped and why.
+- If the extension saves an answer while **Application details** is open, refresh that page before you save it.
 
-默认关闭。先启动本机 Docker 引擎，确认 8787 未被其他服务占用。在项目目录运行以下命令。
+### What it does and doesn't fill
+
+- It works on standard job pages at `job-boards.greenhouse.io`, `boards.greenhouse.io` and `jobs.ashbyhq.com`. Fill in forms embedded in a company's own site, and all other sites, by hand.
+- **The site may receive your answers while the form is being filled.** In my tests, Ashby saved answers as they went in and Greenhouse uploaded the resume as soon as it was attached, both before submitting.
+- It doesn't change fields that already have content. Race, gender, disability, veteran status, criminal record, consent terms, signatures and captchas are always left to you. So are questions about work permission outside the US, questions that ask two things at once, and questions whose options don't match.
+- Your work permission and visa answers are for the US. If the question doesn't mention the US and the page doesn't show that the job is there, it leaves them to you. If the job isn't only in the US, it also leaves salary, office days and relocation.
+- Preferred name, legal name, current employer and title, school, degree and major are filled only when the whole question asks for that one thing. They are never guessed from your contact details. Write your legal name as it appears on your ID.
+- "Do you live in the United States (or Canada or Mexico)?" is answered from your country, and only with "yes" when that country is the United States. Whether you have worked at the company before is always left to you.
+- Some job links jump to the company's own site or are no longer live. Neither can be filled.
+- A cover letter is attached only if you edited and saved it and no placeholders are left.
+- While it fills, it blocks the page's submit event, and it never clicks a submit button. Remembering answers only reads the page.
+- Its permissions are activeTab, scripting, storage and access to Job Agent on your computer. It reads your details from your computer using the pairing code, without the clipboard, and stores only that code.
+
+## Open questions: draft, check, confirm
+
+Questions like "Why us?" are handled under **Open questions** on the job page.
+
+1. On the application page, open the extension and click **读出开放题** (Read open questions), tick the ones you want and send them to the workbench. The job has to be in the workbench first. You can also paste a question on the job page.
+2. Write a sentence or two with your real reasons and tick the experience to use. It comes from **Your confirmed experience** in **Settings**. Full sentences that start with "I" are checked more accurately. A question about your motives isn't drafted until you give a reason.
+3. Click **Draft**. After the model writes the answer, a second request checks each sentence. Claims without support, and numbers that aren't in your facts, are marked red. If the check doesn't finish, everything is marked red.
+4. Edit the draft and click **Confirm for filling in**. Change or delete each red sentence, or tick **True, keep it**. If you edit it later, confirm it again.
+5. Go back to the application page and click **填写这一页** (Fill this page). It fills only answers confirmed for this job, never uses them for another company and never submits.
+
+Drafting is off by default. To turn it on, set `WRITER_URL`, `WRITER_MODEL` and `WRITER_KEY` in `.env` and restart. `WRITER_EXTRA` holds settings that only one provider uses, as JSON. The client is the open-source `openai` library, so changing services means changing only these settings. Without a model, you can still write, confirm and fill in your own answers.
+
+- **Sent:** the question, the public job description without salary, visa or contact details, the experience you ticked and the reasons you wrote.
+- **Not sent:** email, your name, contact details, salary, visa details and experience you didn't tick. If your reasons or experience contain any of these, it refuses to draft.
+- **Not drafted:** questions about personal details, salary or legal declarations, and jobs whose page, question or description says not to use AI. It finds that rule by its wording and can miss it, so check the company's policy before you apply.
+- A model also does the checking, and it misses things. Read the answer yourself before you fill it in.
+- DeepSeek, checked on December 23, 2026: its privacy policy says data is stored in China and input may be used for training, and that you can opt out by email. Its API platform terms don't say whether API content is used for training or how long it is kept.
+
+## Free public search (optional)
+
+It is off by default. Start Docker first and make sure nothing else uses port 8787. Then run this in the project folder:
 
 ```sh
 make search
 curl -fsS http://127.0.0.1:8787/healthz
 ```
 
-容器启动需要几秒，首次使用需下载镜像。Compose 使用实测的镜像摘要，每次启动生成本地随机密钥，端口映射为 127.0.0.1:8787。停止使用时先在工作台关闭 SearXNG 联网，再运行 `make search-stop`。已有请求可能在关闭后返回，下一次请求前会检查设置。
+The container takes a few seconds to start, and the first run downloads its image. Compose uses the image digest I tested, creates a random local key at each start and listens on 127.0.0.1:8787. To stop, turn SearXNG off in the workbench and then run `make search-stop`. A request already under way may still return after that. The setting is checked before the next one.
 
-- **职位发现**　启用公开搜索并保存，点击「立即发现」或开启每日发现。默认美国、Senior 和 Staff Software Engineer、近 24 小时、工作台时区 08:00。可调整地区、时间、近 7 天及最多四行职位名称。自动发现要求网页服务运行，唤醒或当天重启后补跑。失败后隔 2、4 分钟重试，共三次，之后可手动重试。工作台按职位链接去除跟踪参数和重复结果，排除可识别的已投递岗位，按技能重合数排序。地区和时间依赖上游过滤，缺少发布日期时会标记未知，旧收藏仍保留。请核实地区和开放状态。
-- **岗位研究**　在职位详情手填公开公司名与通用岗位名，确认后发起。分别检索面试、业务技术和薪酬福利，每一类再按预设词表追查另一来源。报告列出访问时间、发布日期、引用、全文摘录或摘要、可能的个人经历、主题交集及金额差异。不同域名仍可能转载同一篇文章。推断和自拟练习需要本人判断。无可用来源时会说明。仅尝试读取公开 HTTPS HTML，不跟随重定向，不访问需要登录、带查询参数或无法验证的页面。网页脚本不会执行。
-- **面试邮件**　若还要在现有 LangGraph 邮件流程使用 SearXNG，请在启动前设置 `PUBLIC_PAIRS='[["Acme","Data Engineer"]]'` 并勾选面试邮件选项。只处理白名单内的公开公司、岗位与已知轮次。该流程仍使用摘要。旧版 Brave 是独立开关，两者都开启时优先用 SearXNG。要完全关闭公开检索，请同时取消 Brave 和 SearXNG。
-- **数据范围**　上游引擎可能看到公司、地区、职位、轮次与公开查询词。读取公开网页会让目标站点看到请求 IP。个人技能和资料只用于本地处理。搜索框只用于公开词，不接受数字、域名、邮箱等常见私密格式，无法自动识别所有人名或内部代号。不要在其中粘贴原始邮件、简历、令牌、私人编号或链接。
+- **Find jobs.** Turn on public search, save, then click **Search now** or turn on the daily search. The defaults are the United States, Senior and Staff Software Engineer, the last 24 hours, and 08:00 in the workbench's time zone. You can change the place and time, search the last 7 days and enter up to four job titles. The daily search needs the web app running, and catches up after sleep or a restart on the same day. After a failure it tries again in 2 and then 4 minutes, three tries in all, and then you can retry by hand. The workbench removes tracking parameters and duplicates, leaves out jobs it can tell you applied to, and sorts by matching skills. Place and time depend on the search engines. A job without a date is marked unknown, and saved jobs stay. Check the location and whether the job is still open.
+- **Research a job.** On the job page, enter the public company name and a general job title, then confirm. It searches interviews, technology and pay separately, then uses a fixed word list to look for another source on each. The report lists visit times, publication dates, quotes, full-text or snippet excerpts, experience of yours that may fit, shared topics and differences in pay figures. Two sites may still carry the same article. Judge its inferences and practice questions yourself. If it finds no usable source, it says so. It reads only public HTTPS pages, doesn't follow redirects and skips pages that need a login, have query parameters or can't be verified. It doesn't run page scripts.
+- **Interview mail.** To use SearXNG in the email workflow too, set `PUBLIC_PAIRS='[["Acme","Data Engineer"]]'` before you start and tick the interview mail option. It searches only for the companies and roles on that list, and for known interview rounds. This workflow still uses snippets. The older Brave search has its own switch, and SearXNG is used first when both are on. To turn public search off completely, turn off both.
+- **What others can see.** Search engines may see the company, place, role, interview round and public search terms. Sites it reads see your IP address. Your skills and details are used only on your computer. The search box is for public words. It rejects common private formats such as numbers, domains and email addresses, but can't recognise every name or internal code. Don't paste email, resumes, tokens, private numbers or links into it.
 
-## 验证
+## Tests
 
-`make test` 运行 Python 测试，`make eval` 运行内置离线评测。使用已配置的本机模型可运行 `JOB_EVAL_MODEL=qwen make eval`。评测搜索始终使用模拟回调。
+`make test` runs the Python tests and `make eval` runs the built-in offline evaluation. With a local model set up, run `JOB_EVAL_MODEL=qwen make eval`. Searches in the evaluation are always simulated.
 
-填表测试已并入 `make test`，也可单独运行 `make test-extension`，用仿造的申请页，不联网。工作台的浏览器回归需要 Node.js、可由 Node 加载的 Playwright 及 Chromium。可通过 NODE_PATH 指定依赖目录，CHROMIUM_PATH 指定本机可执行文件。运行 `make test-workbench`。测试使用临时数据库与自动分配的回环端口，不触发真实投递。
-
-## 开放题：起草、核对、确认
-
-「Why us?」这类题在岗位页的「开放题」里处理。
-
-1. 在申请页点「Job Agent 填表助手 → 读出开放题」，勾选后放进工作台。岗位要先在工作台里。也可以在岗位页手动贴题。
-2. 写一两句真实原因，勾选要用的经历。经历来自「设置与资料 → 本人确认的资料」，每条用 “I …” 写完整的句子，核对会更准。问动机的题不写原因就不起草。
-3. 点「起草」。大模型写完后，另发一次请求逐句核对。没有依据的说法、依据里没有的数字会标红。核对没有完成时全部标红。
-4. 改好后点「确认，可以填」。标红的句子要改掉、删掉，或勾选「属实，保留」。确认后再改内容，需要重新确认。
-5. 回到申请页点「填写这一页」。只填这个岗位确认过的答案，不会用到别的公司，也不会提交。
-
-默认关闭。在 `.env` 里填 `WRITER_URL`、`WRITER_MODEL`、`WRITER_KEY` 后重启才会启用；`WRITER_EXTRA` 是各家特有的参数（JSON）。客户端是开源的 `openai` 库，换服务只改这几项。不接大模型也可以自己写答案、确认、填写。
-
-- 会发出：题目、公开的职位描述（去掉薪资、签证和联系方式）、勾选的经历、写下的原因。
-- 不会发出：邮件、姓名、联系方式、薪资、签证、没勾选的经历。原因或经历里带有这些内容时会拒绝起草。
-- 不起草：个人信息、薪资、法律声明类的题；页面、题目或职位描述写明申请时不能用 AI 的岗位。后者靠句式识别，可能漏掉，投之前请自己看一眼公司的规定。
-- 核对也是模型做的，会漏。填写前请自己读一遍。
-- DeepSeek（2026-12-23 查）：隐私政策写明数据存放在中国，输入可用于训练，可发邮件要求退出；开放平台条款没有说明 API 内容是否用于训练、保存多久。
+The form-filling tests are part of `make test`. To run them alone, use `make test-extension`. They use mock application pages and don't go online. The workbench browser test needs Node.js, a Playwright that Node can load, and Chromium. Set `NODE_PATH` for the dependency folder and `CHROMIUM_PATH` for the browser if needed, then run `make test-workbench`. It uses a temporary database and a free local port, and never sends a real application.
