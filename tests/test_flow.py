@@ -379,22 +379,22 @@ class Flow(unittest.TestCase):
             }
             return decide(case(no_id + body), model)[0]
 
-        # 规则不认识的拒信写法：信模型，但证据句必须带否定结论。
+        # A rejection the rules don't know: trust the model, but the quote must state a negative outcome.
         body = "Sadly the team has chosen a different direction for this role."
         out = run(body, "rejected", body)
         self.assertEqual((out["label"], out["status"]), ("rejected", "rejected"))
         body = "We will review your application soon."
         out = run(body, "rejected", body)
         self.assertEqual((out["label"], out["review"]), ("suspicious", True))
-        # 规则不认识的回执写法：信模型，不再一律标可疑。
+        # A receipt the rules don't know: trust the model instead of always marking it suspicious.
         body = "We will communicate next steps via email."
         out = run(body, "receipt", body)
         self.assertEqual((out["label"], out["tasks"]), ("receipt", []))
-        # 条件句里的请求不算待办。
+        # Requests inside a conditional are not to-dos.
         body = "If you are selected, please send your portfolio."
         out = run(body, "receipt", body, [("send_materials", "please send your portfolio")])
         self.assertEqual(out["tasks"], [])
-        # 模型判无关：不建任务，不需要核对。
+        # The model says irrelevant: no task and nothing to check.
         body = "Here are five tips for your resume."
         out = run(body, "irrelevant", body)
         self.assertEqual((out["label"], out["review"], out["tasks"]), ("irrelevant", False, []))

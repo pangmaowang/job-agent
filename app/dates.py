@@ -20,7 +20,7 @@ PATTERN = re.compile(
     r"(?:(?P<month>\b(?:" + "|".join(MONTHS) + r"))\.?\s+(?P<day>\d{1,2})(?:th|nd|rd|st)?(?:,?\s+(?P<year>\d{4}))?"
     r"|(?:(?P<y>\d{4})\s*[-/年]\s*)?(?P<m>\d{1,2})\s*[-/月]\s*(?P<d>\d{1,2})\s*日?"
     r"|(?P<relative>today|tomorrow|今天|明天|后天))"
-    # Optional weekday and calendar separator: "2026年12月16日 (星期三) ⋅ 下午1点".
+    # Optional weekday and calendar separator, as Chinese calendar invites write them.
     r"(?:(?:\s*[(（]?\s*(?:星期|周)[一二三四五六日天]\s*[)）]?)?(?:\s*[⋅·])?"
     r"(?:,?\s*(?:at\s+|T|[-–]\s*)?)(?P<part>上午|下午|中午|晚上)?\s*(?P<clock>noon|\d{1,2}(?::\d\d|\s*点(?:\d+分)?)?)(?:\s*(?P<ampm>am|pm))?"
     # Calendar invites: "4:00 PM - 5:00 PM (EST)"; the slot starts at the first clock.
@@ -97,7 +97,7 @@ SPAN = re.compile(CLOCK + r"\s*[-–]\s*" + CLOCK, re.IGNORECASE)
 
 
 def span_minutes(raw):
-    """Length of a clock range such as "4:00 PM - 5:00 PM" or "下午1点 – 下午2点"."""
+    """Length of a clock range such as "4:00 PM - 5:00 PM", in English or Chinese."""
     found = [m.groups() for m in SPAN.finditer(raw)]
     if len(found) != 1:
         return None

@@ -113,7 +113,7 @@
 <details class="openq line" id="open-{{r.id}}" {{'open' if here or (not r.confirmed and loop.length<4)}}><summary>{{'✓' if r.confirmed else '○'}} <span translate="no">{{r.q}}</span></summary>
 {% if here %}<p class="bad" role="alert">{{open_problem}}</p>{% endif %}
 {% if r.blocked %}<p class="notice">申请页上写着：{{r.blocked}}</p>{% endif %}
-<form method="post" action="/board/open-save" data-protect-edits>{{board_fields()}}<input type="hidden" name="id" value="{{r.id}}"><button hidden>保存</button>{# Enter saves; only a click on 起草 sends anything #}
+<form method="post" action="/board/open-save" data-protect-edits>{{board_fields()}}<input type="hidden" name="id" value="{{r.id}}"><button hidden>保存</button>{# Enter saves; only a click on Draft sends anything #}
 <label>你的真实原因或想说的点<textarea name="note" rows="2" maxlength="2000" placeholder="一两句就好，用中文写也可以">{{r.note}}</textarea></label>
 <fieldset><legend>用哪几条经历</legend>{% for s in profile.facts or [] %}<label><input type="checkbox" name="fact" value="{{s}}" {{'checked' if s in r.facts}}> <span translate="no">{{s}}</span></label>{% else %}<small>还没有经历。请先在右上角「设置与资料」的「本人确认的资料」里写几条真实经历，每行一条。</small>{% endfor %}</fieldset>
 {% if writer and not r.blocked %}<button class="{{'outline' if r.body else 'primary'}} write" formaction="/board/open-draft">{{'重新起草' if r.body else '起草'}}</button>{% endif %}

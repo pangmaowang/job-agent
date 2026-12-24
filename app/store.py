@@ -19,7 +19,7 @@ def db(path=":memory:"):
     c = sqlite3.connect(path, timeout=20)
     c.row_factory = sqlite3.Row
     if path != ":memory:":
-        # 网页线程读、后台线程写：WAL 让读写互不阻塞；NORMAL 在 WAL 下不丢已提交事务（断电除外）
+        # The page reads while the worker writes: WAL keeps them from blocking each other, and NORMAL loses no committed transaction under WAL (except on power loss)
         c.execute("PRAGMA journal_mode=WAL")
         c.execute("PRAGMA synchronous=NORMAL")
     c.execute("PRAGMA temp_store=MEMORY")
@@ -32,11 +32,11 @@ def db(path=":memory:"):
     CREATE TABLE IF NOT EXISTS artifacts(id INTEGER PRIMARY KEY,event INTEGER,kind TEXT,content TEXT,edited INTEGER DEFAULT 0, UNIQUE(event,kind));
     CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY,phase TEXT,attempts INTEGER DEFAULT 0,after REAL DEFAULT 0,error TEXT);
     CREATE TABLE IF NOT EXISTS cache(key TEXT PRIMARY KEY,created REAL,docs TEXT);
-    -- 只存用户亲手确认的内容，见 memory.py
+    -- Only what the user confirmed by hand, see memory.py
     CREATE TABLE IF NOT EXISTS memory(id INTEGER PRIMARY KEY,account TEXT NOT NULL,kind TEXT NOT NULL,scope_type TEXT NOT NULL,
         scope TEXT NOT NULL,content TEXT NOT NULL,source TEXT,created_at TEXT,last_used_at TEXT,active INTEGER DEFAULT 1);
     CREATE INDEX IF NOT EXISTS memory_active ON memory(account, active);
-    -- 线程历史、待办、任务队列的热点查询都靠这些索引，否则每封新邮件都全表扫描
+    -- Thread history, to-dos and the job queue rely on these indexes; without them every new mail scans whole tables
     CREATE INDEX IF NOT EXISTS messages_thread ON messages(account, json_extract(body,'$.thread_id'), received);
     CREATE INDEX IF NOT EXISTS events_app ON events(app);
     CREATE INDEX IF NOT EXISTS tasks_event ON tasks(event, state);

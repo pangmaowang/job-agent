@@ -107,7 +107,7 @@ class Redactor:
 
     def __init__(self, me, keep_orgs=False):
         self.me = me.casefold()
-        # keep_orgs: 粗脱敏，只隐藏个人信息（姓名/邮箱/电话/链接/编号），公司名留给下一步复核
+        # keep_orgs: coarse redaction. Hides only personal details (names, mail, phones, links, ids); company names wait for the review
         self.keep_orgs = keep_orgs
         self.names = {}
         self.companies = {}
@@ -273,7 +273,7 @@ ROLE_PATTERNS = [
 
 
 def guess_role(subject, body):
-    """从脱敏后的正文/主题里猜岗位名；猜不到返回空串（按公司匹配）。"""
+    """Guess the job title from the redacted body or subject. Empty when unsure, which matches by company."""
     for text in (body, subject):
         for pattern in ROLE_PATTERNS:
             m = re.search(pattern, text)
@@ -348,7 +348,7 @@ def build(api, query, label, limit, extra=(), coarse=False, prefix="R"):
             red.company(stem) if stem and stem not in PLATFORMS and stem not in FREE_MAIL else None
         )
         if not company:
-            # 主题/发件人都认不出时，用脱敏后主题或正文里第一个公司占位符
+            # When subject and sender say nothing, use the first company placeholder in the redacted subject or body
             hit = re.search(r"\bCompany[A-Z]{1,2}\b", red.text(msg["subject"]) + " " + body)
             company = hit.group(0) if hit else "UnknownCo"
         rows.append(

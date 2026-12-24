@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/logo.svg" width="112" alt="Job Agent logo">
+<img src="docs/images/logo.png" width="112" alt="Job Agent logo">
 
 # Job Agent
 
@@ -43,6 +43,32 @@ It reads Gmail with read-only access. It never sends email, submits an applicati
 <sub>Synthetic data again. The local model wrote the answer, and code filled in the table.</sub>
 
 It reads email in English and Chinese. The interface starts in Chinese, and the button at the top right switches it to English. The Chrome extension's popup, a few error messages and drafts already written in Chinese stay in Chinese.
+
+## 🎯 What it's good at, and what it isn't
+
+It does well when the answer is already in the text and code can check it. It does badly when the work needs judgment or a personal voice.
+
+**Good at**
+
+| Job | How it has done so far |
+|---|---|
+| 📬 Sorting job email | Right label on all 60 real emails it wasn't tuned on |
+| 🔎 Pulling out details: company, role, time, to-dos, and the sentence that proves it | Every field right on 56 of those 60 |
+| 📅 Keeping interviews and to-dos up to date, including reschedules and time zones | All 20 made-up test emails right, these cases included, with code doing the date math |
+| 💬 Answering questions about your own records | 22 of 26 new questions on the first try, 25 after I moved month math into code |
+| 🔁 Doing this all day | 2 to 3 seconds per email, no token bill, and the mail stays on the Mac |
+
+**Not good at**
+
+| Job | What goes wrong | What to do instead |
+|---|---|---|
+| ✍️ Open questions such as "Why us?" | Flat writing, and it often picks the wrong experience. Claude won 9 of 10 | Connect a large model, or write it yourself |
+| 📄 Tailoring a resume or cover letter | It picks facts that fit the job but doesn't rewrite them into a convincing story. I haven't scored this part | Treat it as a first draft and edit it |
+| 🧮 Date math such as "next Friday" | 3 of 8 right without help | Code does it |
+| 🔀 Steps that depend on a condition | Told to save a draft only if I was free, it saved without checking | In this app the model can only look things up, so it has nothing to save or send |
+| ⚠️ Judging a suspicious email | It ignores planted instructions, but may repeat them without a warning | Read the original |
+
+So email, records and reminders run locally, and anything a recruiter will judge you on gets a larger model or your own edit. The numbers come from [Results](#-results) and the [tuning notes](docs/tuning.md).
 
 ## 🚀 Try the demo
 
@@ -124,8 +150,8 @@ The [workbench guide](docs/WORKBENCH.md) covers the extension, open questions an
 ### Architecture
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture-en-dark.svg">
-  <img src="docs/images/architecture-en-light.svg" width="980" alt="Code architecture in four parts. Mail pipeline in workflow.py: a worker takes a queued email, then load, analyze, commit and supervise, and then retrieve, research, write, coach, assemble and publish. Ask box in assistant.py: a question goes through dates_in, then Qwen.chat calls four read-only lookups for up to five rounds and answers. Open questions in draft.py: your input, prepare, WRITE, CHECK, confirm and pack. Shared parts: model.py, decision.py, memory.py and store.py.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture-en-dark.png">
+  <img src="docs/images/architecture-en-light.png" width="980" alt="Code architecture in four parts. Mail pipeline in workflow.py: a worker takes a queued email, then load, analyze, commit and supervise, and then retrieve, research, write, coach, assemble and publish. Ask box in assistant.py: a question goes through dates_in, then Qwen.chat calls four read-only lookups for up to five rounds and answers. Open questions in draft.py: your input, prepare, WRITE, CHECK, confirm and pack. Shared parts: model.py, decision.py, memory.py and store.py.">
 </picture>
 
 There are three separate paths, and code owns the control flow in all of them:
@@ -158,8 +184,8 @@ Each ability splits the work between a model, code and you:
 ### How an email moves through it
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/agent-en-dark.svg">
-  <img src="docs/images/agent-en-light.svg" width="980" alt="Agent workflow in three rows. Every email: code fetches it, Qwen reads it, code checks it, you decide if it is unsure, code records it and picks the next steps. Steps an email may need: find facts, public search, write a reply, practice, assemble, and you send it. Open questions: you give reasons, code filters private data, the writer model drafts and checks, you confirm, and code fills the form.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/agent-en-dark.png">
+  <img src="docs/images/agent-en-light.png" width="980" alt="Agent workflow in three rows. Every email: code fetches it, Qwen reads it, code checks it, you decide if it is unsure, code records it and picks the next steps. Steps an email may need: find facts, public search, write a reply, practice, assemble, and you send it. Open questions: you give reasons, code filters private data, the writer model drafts and checks, you confirm, and code fills the form.">
 </picture>
 
 The first two rows are one LangGraph graph. After an email is recorded, code picks the next steps from its to-dos: a rejection stops there, while an interview invite can go through search, a reply and practice questions. The third row runs separately, when you ask for a draft.
@@ -173,8 +199,8 @@ After an interruption, work resumes from the last saved step. The [architecture 
 ### Reading email
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/results-en-dark.svg">
-  <img src="docs/images/results-en-light.svg" width="800" alt="Emails with every field right. Rules only: synthetic 20/20, development 43/60, holdout 34/60. Qwen 9B: 20/20, 59/60, 56/60.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/results-en-dark.png">
+  <img src="docs/images/results-en-light.png" width="800" alt="Emails with every field right. Rules only: synthetic 20/20, development 43/60, holdout 34/60. Qwen 9B: 20/20, 59/60, 56/60.">
 </picture>
 
 An email passes only if everything is right: the label, the matched job, the interview time, the to-dos, the quoted evidence and the drafts it should produce. A correct label with the wrong sentence quoted is a fail.

@@ -31,6 +31,13 @@ All 120 real emails gave exactly the same output. Each time is one run. The firs
 
 The month fix came from reading the held-back failures, so that set can no longer judge it. With the fix it passes 25 of 26, for reference only. Eight new questions about months and senders, written before the fix first ran, all passed.
 
+## After round 2: English prompts
+
+The fixed instructions are now all in English. Scores stayed the same: 20/20, 59/60 and 56/60 on email, 15/15 on the practice questions. Two things went wrong on the way:
+
+- **English labels in the data.** Giving the model English status words for a Chinese question mixed the two languages in its answers. The data now follows the language of the question.
+- **English examples.** The model sometimes copied their language, failed the check and wrote everything twice (about 30 s instead of 7). Code now names the output language at the end of each input.
+
 ## Tried or ruled out
 
 | Idea | Result |

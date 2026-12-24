@@ -154,7 +154,7 @@ def resolve(m, today):
 
 
 def dates_in(ask, today):
-    """Lines such as "下周三 = 2026-12-30 (Wed)" for every date expression in the question."""
+    """Lines such as "next Wednesday = 2026-12-30 (Wed)" for every date expression in the question."""
     lines = []
     for m in PATTERN.finditer(ask):
         span = resolve(m, today)

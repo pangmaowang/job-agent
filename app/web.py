@@ -155,7 +155,7 @@ def background(stop):
         except httpx.HTTPError:
             pass  # Server not up yet: the first job will load it.
     with closing(db(PATH)) as c:
-        # 长连接：开局按需刷新查询统计，之后每小时一次，让多表 join 选对索引
+        # Long-lived connection: refresh query statistics at the start and then hourly, so joins pick the right index
         c.execute("PRAGMA analysis_limit=1000")
         c.execute("PRAGMA optimize=0x10002")
 
@@ -173,7 +173,7 @@ def background(stop):
         while not stop.is_set():
             if model and time.monotonic() - checked > 30:
                 with c:
-                    put(c, "model_ok", model.ping())  # 页头据此显示“就绪/未连接”
+                    put(c, "model_ok", model.ping())  # the page header shows ready or not connected from this
                 checked = time.monotonic()
             if time.monotonic() - tuned > 3600:
                 c.execute("PRAGMA optimize")
@@ -230,7 +230,7 @@ async def secure(request, call_next):
 
 @app.get("/health")
 def health():
-    """给脚本和监控用：模式、模型连通、排队和出错数量。"""
+    """For scripts and monitoring: mode, model connection, queued and failed counts."""
     with closing(db(PATH)) as c:
         queued, failed = c.execute("select count(*), count(error) from jobs").fetchone()
         return {
@@ -282,7 +282,7 @@ def item(c, i):
 
 
 def listing(c):
-    """首页列表一次性批量加载：2 条查询，而不是每封邮件 5–6 条；岗位按账号只解析一次。"""
+    """Load the home list in bulk: 2 queries instead of 5 or 6 per mail, and jobs are parsed once per account."""
     tasks, jobs = {}, {}
     for t in c.execute("select * from tasks order by id"):
         tasks.setdefault(t["event"], []).append(t)

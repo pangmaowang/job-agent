@@ -104,7 +104,7 @@ class Gmail:
         if response.get("scope", SCOPE) != SCOPE:
             raise PermissionError("scope")
         self.headers = {"Authorization": "Bearer " + response["access_token"]}
-        # 一次同步里会连续调用几十次 API：复用同一条 HTTP/1.1 keep-alive 连接，省掉每次的 TLS 握手
+        # One sync makes dozens of API calls: reuse one HTTP/1.1 keep-alive connection and skip the repeated TLS handshakes
         self.client = httpx.Client(timeout=25, trust_env=False, headers=self.headers)
 
     def close(self):

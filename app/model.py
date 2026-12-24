@@ -86,7 +86,7 @@ def _normalise(text):
                 index.append(i)
             continue
         if chars and chars[-1] == " " and len(chars) > 1 and (CJK.match(c) or CJK.match(chars[-2])):
-            chars.pop()  # no space next to CJK: 2026年 12月 == 2026年12月
+            chars.pop()  # no space next to CJK characters, where line breaks add stray ones
             index.pop()
         chars.append(SAME.get(c, c))
         index.append(i)

@@ -26,7 +26,7 @@ def read(name):
     return out
 
 
-# EVAL_INPUTS/EVAL_GOLD/EVAL_WEB 可指向本机私有评测集（如脱敏后的真实邮件）
+# EVAL_INPUTS, EVAL_GOLD and EVAL_WEB may point to a private set on this machine, such as redacted real mail
 X = read(os.getenv("EVAL_INPUTS") or P / "inputs.jsonl")
 G = read(os.getenv("EVAL_GOLD") or P / "gold.jsonl")
 W = read(os.getenv("EVAL_WEB") or P / "web.jsonl")

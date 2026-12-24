@@ -96,7 +96,7 @@ ASSESSMENT_CUE = re.compile(
     r"|测评|笔试|测试题|作业|编程题",
     re.IGNORECASE,
 )
-# LLM 判断后由规则核验：拒信证据句必须带否定结论，且不能是条件句。
+# The model judges, rules verify: a rejection quote must state a negative outcome and must not be conditional.
 NEGATION = re.compile(
     r"\b(?:not|unfortunately|regret\w*|won['’]t|unable|no longer|declin\w*|unsuccessful|other (?:candidates|applicants)|direction)\b|遗憾|未能|不再|未通过",
     re.IGNORECASE,
@@ -154,7 +154,7 @@ def decisive(label, body):
 
 
 def sentence(text, start, end):
-    """包含 [start, end) 的整句。"""
+    """The whole sentence that contains [start, end)."""
     left = max(text.rfind(c, 0, start) for c in ".!?\n。") + 1
     ends = [i for i in (text.find(c, end) for c in ".!?\n。") if i != -1]
     return text[left : min(ends, default=len(text))]
@@ -337,7 +337,7 @@ def decide(case, model=None):
         return stop("suspicious", "附件包含可疑指令，待核对。")
     own = case.get("profile", {}).get("private_email")
     if own and own.lower() in m["sender"].lower():
-        # 本人发出的邮件（回复、投递）不是招聘方的进展。
+        # Mail the user sent (a reply, an application) is not progress from the employer.
         if a := match_app(case, text):
             out.update(application_id=a["id"], status=a["status"])
         return stop("irrelevant", "本人发出的邮件，无需处理。", False)
@@ -424,10 +424,10 @@ def decide(case, model=None):
         out["evidence"] = excerpt or piece
 
     if candidate:
-        # LLM 判断，规则核验：动作只用模型引用到的原文请求句，条件句里的不算。
+        # The model judges, rules verify: actions come only from request sentences the model quoted, never conditional ones.
         out["evidence"] = candidate["evidence"]
         label, interview = candidate["label"], interviewish()
-        # 动作：模型引用的请求句 + 规则命中的请求句，条件句（"如果……"）里的都不算。
+        # Actions: request sentences the model quoted plus those the rules found, leaving out conditional ("if ...") ones.
         found = [(k, v.start(), v.end()) for k, p in ACTION.items() if (v := has(p))]
         if (info := asked(facts, INFO_REQUEST)) is not None:
             found.append(("answer_questions", info, info + 1))
@@ -496,7 +496,7 @@ def decide(case, model=None):
         if label == "next_step" and not actions:
             out["review"] = True
     else:
-        # 无模型时的降级：规则级联。
+        # Without a model: fall back to the rule cascade.
         actions = {k: v.start() for k, pattern in ACTION.items() if (v := has(pattern))}
         if (info := asked(facts, INFO_REQUEST)) is not None:
             actions.setdefault("answer_questions", info)

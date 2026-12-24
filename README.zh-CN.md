@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/logo.svg" width="112" alt="Job Agent logo">
+<img src="docs/images/logo.png" width="112" alt="Job Agent logo">
 
 # Job Agent
 
@@ -43,6 +43,32 @@
 <sub>同样是合成数据。上面的回答由本机模型写，下面的表格由代码填。</sub>
 
 邮件中英文都认。界面默认是中文，右上角可以切换成英文。Chrome 扩展的弹窗、少数报错和已经用中文写好的草稿不会跟着变。
+
+## 🎯 擅长什么，不擅长什么
+
+答案就在原文里、代码又能核对的活，它做得好。需要判断力，或者要写出个人风格的活，它做不好。
+
+**擅长**
+
+| 工作 | 目前的成绩 |
+|---|---|
+| 📬 给求职邮件分类 | 60 封没用来调优的真实邮件，类别全对 |
+| 🔎 提取信息：公司、岗位、时间、待办，以及能证明它的那句原文 | 这 60 封里，56 封每一项都对 |
+| 📅 更新面试和待办，包括改期和时区 | 20 封合成邮件全对，里面包含这些情况，日期由代码算 |
+| 💬 回答关于你自己记录的问题 | 26 道新题第一次对 22 道，把月份改由代码算之后对 25 道 |
+| 🔁 整天重复做这些事 | 每封 2 到 3 秒，不花 token 钱，邮件不出这台 Mac |
+
+**不擅长**
+
+| 工作 | 会出什么问题 | 怎么办 |
+|---|---|---|
+| ✍️ 「为什么想来我们公司」这类开放题 | 文笔平，还常选错经历。10 题里 Claude 赢了 9 题 | 接一个大模型，或者自己写 |
+| 📄 按岗位改简历和求职信 | 会挑出对得上岗位的事实，但不会改写成有说服力的故事。这部分我还没打过分 | 当初稿用，自己改 |
+| 🧮 算「下周五」这类日期 | 不帮忙时 8 题对 3 题 | 交给代码算 |
+| 🔀 带条件的多步任务 | 让它「有空才存草稿」，它没查日历就存了 | 在这个程序里模型只能查，没有东西可存，也没有东西可发 |
+| ⚠️ 判断可疑邮件 | 不会照夹带的指令做，但可能原样复述，也不提醒你 | 看原信 |
+
+所以邮件、记录和提醒留在本地跑；招聘方会拿来评判你的文字，就交给更大的模型，或者自己改。数字来自[结果](#-结果)和[调优记录](docs/tuning.zh-CN.md)。
 
 ## 🚀 先看看样子
 
@@ -124,8 +150,8 @@ make local
 ### 代码架构
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture-zh-dark.svg">
-  <img src="docs/images/architecture-zh-light.svg" width="980" alt="代码架构，共四部分。邮件流水线 workflow.py：后台线程取一封邮件，依次经过 load、analyze、commit、supervise，再按计划走 retrieve、research、write、coach、assemble、publish。问一问 assistant.py：问题先经过 dates_in，再由 Qwen.chat 调用四个只读查询，最多五轮，然后回答。开放题 draft.py：你的输入、prepare、WRITE、CHECK、confirm、pack。公共部分：model.py、decision.py、memory.py、store.py。">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture-zh-dark.png">
+  <img src="docs/images/architecture-zh-light.png" width="980" alt="代码架构，共四部分。邮件流水线 workflow.py：后台线程取一封邮件，依次经过 load、analyze、commit、supervise，再按计划走 retrieve、research、write、coach、assemble、publish。问一问 assistant.py：问题先经过 dates_in，再由 Qwen.chat 调用四个只读查询，最多五轮，然后回答。开放题 draft.py：你的输入、prepare、WRITE、CHECK、confirm、pack。公共部分：model.py、decision.py、memory.py、store.py。">
 </picture>
 
 一共三条互相独立的路径，下一步走哪都由代码决定：
@@ -158,8 +184,8 @@ make local
 ### 一封邮件怎么走
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/agent-zh-dark.svg">
-  <img src="docs/images/agent-zh-light.svg" width="980" alt="智能体流程，共三行。每封邮件：代码取信，Qwen 阅读，代码核对，拿不准时由你判断，代码登记并分派后面的步骤。按需执行的步骤：找经历、公开搜索、写回复、练习、整理，最后由你发送。开放题：你写原因，代码过滤隐私内容，起草模型起草并逐句核对，你确认，代码填表。">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/agent-zh-dark.png">
+  <img src="docs/images/agent-zh-light.png" width="980" alt="智能体流程，共三行。每封邮件：代码取信，Qwen 阅读，代码核对，拿不准时由你判断，代码登记并分派后面的步骤。按需执行的步骤：找经历、公开搜索、写回复、练习、整理，最后由你发送。开放题：你写原因，代码过滤隐私内容，起草模型起草并逐句核对，你确认，代码填表。">
 </picture>
 
 图里前两行是同一张 LangGraph 流程图。邮件登记以后，代码按待办决定后面走哪几步：拒信到此为止，面试邀请可能要搜索、写回复、出练习题。第三行单独运行，你点了起草才开始。
@@ -173,8 +199,8 @@ make local
 ### 读邮件
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/results-zh-dark.svg">
-  <img src="docs/images/results-zh-light.svg" width="800" alt="整封邮件全部判对的比例。只用规则：合成邮件 20/20，开发集 43/60，留出集 34/60。Qwen 9B：20/20，59/60，56/60。">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/results-zh-dark.png">
+  <img src="docs/images/results-zh-light.png" width="800" alt="整封邮件全部判对的比例。只用规则：合成邮件 20/20，开发集 43/60，留出集 34/60。Qwen 9B：20/20，59/60，56/60。">
 </picture>
 
 一封邮件要全部答对才算通过，包括类别、归到哪个岗位、面试时间、待办、引用的原文，以及该写的材料有没有写。分类对了但引错一句话，也算没过。

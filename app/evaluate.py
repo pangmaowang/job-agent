@@ -17,7 +17,7 @@ def main():
     model = os.getenv("JOB_EVAL_MODEL", "rules")
     if model not in ("rules", "qwen"):
         raise SystemExit("模型配置无效")
-    # 私有评测集（EVAL_INPUTS）的结果写在它旁边，不进项目目录
+    # Results of a private set (EVAL_INPUTS) are written beside it, not into the project
     private = os.getenv("EVAL_INPUTS")
     target = (
         (Path(private).expanduser().parent if private else ROOT)

@@ -9,7 +9,8 @@ from unittest.mock import patch
 from test_agents import extraction, fixture, lesson, model, plan
 from test_flow import ACCOUNT
 
-from app import eval_adapter, store
+from app import assistant, draft, eval_adapter, generation, posting, store
+from app import model as local_model
 from app.generation import coaching_issue, writing_issue
 
 
@@ -64,6 +65,27 @@ class MaterialChecks(unittest.TestCase):
             coaching_issue(dict(lesson(), drills=[lesson()["drills"][0]] * 3), set()),
             "duplicates",
         )
+
+    def test_fixed_prompts_are_in_english(self):
+        prompts = [
+            generation.WRITE, generation.COACH, draft.WRITE, draft.CHECK, posting.RULES, posting.KEEP,
+            local_model.SCHEMA, json.dumps(assistant.TOOLS, ensure_ascii=False), assistant.SEEN,
+            assistant.rules(True), assistant.rules(False),
+        ]  # fmt: skip
+        for text in prompts:
+            self.assertNotRegex(text, r"[\u4e00-\u9fff]")
+            self.assertNotIn("{language}", text)
+
+    def test_tips_and_practice_must_be_chinese(self):
+        data = {"role": "Engineer", "requirements": [], "facts": {"F1": "Example"}}
+        good = dict(plan(), facts=["F1"], focus="Engineer")
+        self.assertIsNone(writing_issue(good, data))
+        self.assertEqual(writing_issue(dict(good, tip="How large was it?"), data), "tip")
+        self.assertIsNone(
+            coaching_issue(dict(lesson(), drills=[dict(d, source=None) for d in lesson()["drills"]]), set())
+        )
+        english = [dict(d, source=None, hint="Explain the trade-offs") for d in lesson()["drills"]]
+        self.assertEqual(coaching_issue(dict(lesson(), drills=english), set()), "language")
 
     def test_recovery_clears_old_diagnostics(self):
         bad = lesson()

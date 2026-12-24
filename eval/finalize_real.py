@@ -1,14 +1,14 @@
-"""把粗脱敏邮件 + 复核后的映射 合成最终的真实评测集（只在本机运行）。
+"""Combine coarsely redacted mail and the reviewed mapping into the final real-mail set. Runs only on this machine.
 
-输入（都在 ~/private/job-agent-eval/，权限 600）：
-  coarse.jsonl        import_gmail --coarse 的输出：用户身份已在本机替换，保留公司名
-  name_map.json       复核粗脱敏结果时写下的映射：公司别名/域名 → 占位符、每封的岗位、每封所属公司
-  real_inputs.jsonl   旧版输入，只借用 profile / now / timezone 等结构字段
-  real_gold.jsonl     已确认的标准答案，只按新占位符更新 key_quote 等文本
-  real_web.jsonl      检索夹具，同步公司名
+Input (all in ~/private/job-agent-eval/, mode 600):
+  coarse.jsonl        output of import_gmail --coarse: the user's identity is already replaced, company names are kept
+  name_map.json       mapping written while reviewing it: company alias or domain to placeholder, job and company of each mail
+  real_inputs.jsonl   older inputs, used only for fields such as profile, now and timezone
+  real_gold.jsonl     confirmed gold; only text such as key_quote is updated to the new placeholders
+  real_web.jsonl      search fixtures, with company names kept in step
 
-输出：覆盖 real_inputs.jsonl / real_gold.jsonl / real_web.jsonl（旧版另存 *.bak）。
-任何映射里的真实名称或域名在输出中残留，脚本直接失败，不写文件。
+Output: overwrites real_inputs.jsonl, real_gold.jsonl and real_web.jsonl (older versions are saved as *.bak).
+If any real name or domain from the mapping is left in the output, the script fails and writes nothing.
 """
 
 from __future__ import annotations
@@ -43,7 +43,7 @@ def placeholder(i: int) -> str:
 
 
 def build_rules(spec: dict) -> tuple[list[tuple[re.Pattern, str]], dict[str, str], list[str]]:
-    """返回 (按长度降序的替换规则, 公司主名→占位符, 所有需要检查残留的真实词)。"""
+    """(replacement rules, longest first; company name to placeholder; every real word to check for leftovers)."""
     rules: list[tuple[str, str, bool]] = []
     owner_ph: dict[str, str] = {}
     banned: list[str] = []
@@ -61,7 +61,7 @@ def build_rules(spec: dict) -> tuple[list[tuple[re.Pattern, str]], dict[str, str
     rules.sort(key=lambda r: len(r[0]), reverse=True)
     compiled = []
     for src, dst, word in rules:
-        # 词边界只用在字母数字边上，名称以符号或特殊字母开头时也能匹配
+        # Word boundaries only beside letters and digits, so names that start with a symbol or special letter still match
         left = r"(?<![A-Za-z0-9])" if word and src[0].isalnum() else ""
         right = r"(?![A-Za-z0-9])" if word and src[-1].isalnum() else ""
         compiled.append((re.compile(left + re.escape(src) + right), dst))
@@ -77,7 +77,7 @@ def apply(rules: list[tuple[re.Pattern, str]], text: str) -> str:
 def leaks(text: str, banned: list[str]) -> list[str]:
     hits = []
     for term in banned:
-        # 3 个字符以下的别名按大小写敏感整词查，长名按不区分大小写查
+        # Aliases of up to 3 characters are matched as whole words with case, longer names without case
         flags = 0 if len(term) <= 4 else re.IGNORECASE
         if re.search(r"(?<![A-Za-z0-9])" + re.escape(term) + r"(?![A-Za-z0-9])", text, flags):
             hits.append(term)

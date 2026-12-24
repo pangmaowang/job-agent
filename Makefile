@@ -19,10 +19,10 @@ test:
 	$(PY) -m unittest discover -s tests -v
 eval:
 	$(PY) -m app.evaluate
-# 一条命令：确认模型服务在运行（没有就启动）→ 打开网页；Ctrl+C 只退出网页
+# One command: start the model server if it isn't running, then open the page. Ctrl+C stops only the page.
 up:
 	./scripts/up.sh
-# 模型服务独立于 Job Agent，别的程序也能用
+# The model server is separate from Job Agent, so other programs can use it too.
 .PHONY: model model-stop model-status
 model:
 	@$(LLM)/serve start
@@ -30,7 +30,7 @@ model-stop down:
 	@$(LLM)/serve stop
 model-status:
 	@$(LLM)/serve status
-# 用 ~/private/job-agent-eval 里的脱敏真实邮件评测；MODEL=qwen 时需先 make up
+# Evaluate on the redacted real mail in ~/private/job-agent-eval. With MODEL=qwen, run make up first.
 REAL ?= $(HOME)/private/job-agent-eval
 MODEL ?= rules
 HGOLD ?= $(REAL)/holdout/holdout_gold.jsonl
@@ -50,8 +50,8 @@ test-extension:
 .PHONY: test-workbench
 test-workbench:
 	node tests/workbench.cjs
-# 工具调用测试：全是假工具，只记录不执行，需先 make up。
-# ARGS 例子：--harness base（普通版）、--think（开思考）、--set sealed、题号
+# Tool-calling test: every tool is simulated, calls are recorded and never carried out. Run make up first.
+# ARGS examples: --harness base (plain setup), --think (thinking on), --set sealed, or question numbers
 .PHONY: tool-eval
 tool-eval:
 	$(PY) eval/toolcall.py --harness v3 $(ARGS)

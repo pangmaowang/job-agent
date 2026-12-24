@@ -1,11 +1,11 @@
-"""从粗脱敏邮件 + 复核后的映射 新建留出评测集的输入（只在本机运行）。
+"""Build the holdout inputs from coarsely redacted mail plus the reviewed mapping. Runs only on this machine.
 
-和 finalize_real.py 的区别：留出集没有旧版输入，所以按固定模板新建每一行；
-标准答案另写在 holdout_gold.draft.jsonl，确认后改名。
+Unlike finalize_real.py there are no older inputs, so every row is built from a fixed template.
+The gold is written separately to holdout_gold.draft.jsonl and renamed once confirmed.
 
-输入（~/private/job-agent-eval/holdout/，权限 600）：coarse.jsonl、name_map.json
-输出：holdout_inputs.jsonl（检索夹具随标准答案一起起草）
-任何映射里的真实名称或域名在输出中残留，脚本直接失败，不写文件。
+Input (~/private/job-agent-eval/holdout/, mode 600): coarse.jsonl, name_map.json
+Output: holdout_inputs.jsonl (search fixtures are drafted together with the gold)
+If any real name or domain from the mapping is left in the output, the script fails and writes nothing.
 """
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ def main() -> None:
     coarse = read(d / "coarse.jsonl")
     base = read(TEMPLATE)[0]
     rules, owner_ph, banned = build_rules(spec)
-    # 人名可能被换行拆开，先把空白放宽再替换，并把每个人名的首词也列入残留检查
+    # A line break may split a name: loosen the whitespace before replacing, and check for leftover first names too
     people = [
         (re.compile(r"\s+".join(map(re.escape, k.split()))), v) for k, v in spec.get("fixed", {}).items() if " " in k
     ]
@@ -63,7 +63,7 @@ def main() -> None:
             problems.append(f"{cid} 残留真实名称：{hit}")
         expect = gold.get(cid, {}).get("application_id")
         if not name and expect:
-            # 公司不明时生成的是空壳岗位，标准答案却要求匹配上它，任何模型都答不对。
+            # With no known company the row gets an empty job, yet the gold expects a match, so no model could pass.
             problems.append(f"{cid} 没有公司归属，但标准答案要求匹配岗位 {expect}")
         if name and gold:
             found = match_app(row, msg["subject"] + "\n" + msg["body"])
