@@ -1,0 +1,14 @@
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "FURB", "RUF100", "BLE"]
+# E501: prompts and patterns are kept on one line.  E402: scripts add the project root to sys.path first.
+# SIM105: a plain try/except with a comment reads better here than contextlib.suppress.
+ignore = ["E501", "E402", "SIM105"]
+
+[tool.ruff.lint.per-file-ignores]
+# The scorer checks exact JSON types on purpose (True is not 1).
+"eval/score.py" = ["E721"]
+"eval/run.py" = ["E721"]

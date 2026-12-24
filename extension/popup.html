@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<title>JobMail · 填表助手</title>
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#101418,#f2f4f5);--soft:light-dark(#f3f4f4,#22272b);--line:light-dark(#dfe2e4,#3a4046)}
+body{width:360px;margin:0;padding:18px;color:var(--ink);background:light-dark(#fff,#14181b);font:14px/1.6 system-ui}
+h1{font-size:18px;margin:0 0 6px}p{margin:6px 0}small{opacity:.7}
+input,button{font:inherit;width:100%;padding:10px 12px;border-radius:9px;box-sizing:border-box}
+input{border:1px solid var(--line);background:none;color:inherit}
+button{background:var(--ink);color:light-dark(#fff,#101418);border:0;font-weight:600;cursor:pointer;margin:10px 0}button:disabled{opacity:.5}
+.warn{background:#ffd84a;color:#101418;padding:8px 12px;border-radius:9px}
+h2{font-size:13px;margin:14px 0 4px}ul{margin:0;padding:0;list-style:none}li{padding:6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}li b{display:block}
+.plain{background:none;color:inherit;border:1px solid var(--line)}label{display:flex;gap:10px;align-items:start;cursor:pointer}label input{width:auto;margin:5px 0 0}label span{flex:1;min-width:0}
+[hidden]{display:none}
+</style>
+<h1>JobMail 填表助手</h1>
+<p id="state" role="status" aria-live="polite">正在连接…</p>
+<form id="pair" hidden><p>在 JobMail 的「申请工作台 → 申请资料」里复制配对码，粘贴到这里，只需一次。</p>
+<input id="code" aria-label="配对码" autocomplete="off" required><button>保存</button></form>
+<div id="ready" hidden><div id="notes"></div><button id="fill">填写这一页</button>
+<small>点了之后，招聘网站可能会马上保存填入的内容并上传简历，不等你提交。提交按钮由你自己点。</small>
+<button id="open" class="plain">读出开放题</button>
+<button id="learn" class="plain">记住我手填的答案</button></div>
+<div id="result"></div>
+<script src="fill.js"></script><script src="popup.js"></script></html>

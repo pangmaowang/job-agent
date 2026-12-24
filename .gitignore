@@ -1,0 +1,18 @@
+# local settings and private data
+.env
+data/
+*.sqlite*
+*.db*
+*token*.json
+*credentials*.json
+client*.json
+*.pem
+*.key
+
+# generated
+reports/
+__pycache__/
+*.pyc
+.venv/
+.ruff_cache/
+.DS_Store

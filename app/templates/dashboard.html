@@ -1,0 +1,38 @@
+{% macro source(r) %}<td>{% if r.link %}<a href="/event/{{r.link}}">原信</a>{% endif %}</td>{% endmacro %}
+{% if not dash.total %}<div class="hero"><h1>还没有投递记录</h1><p>同步邮箱或导入邮件后，这里会自动更新。</p></div>{% else %}
+<div class="hero"><h1>投了 {{dash.total}} 个岗位，{{dash.answered}} 个有了回复</h1><p>根据收到的邮件统计　·　上次同步 {{stamp(synced)}}</p>
+{% if dash.queued %}<p class="notice">还有 {{dash.queued}} 封邮件在处理，数字会继续变化。<a href="/?view=dashboard">刷新</a></p>{% endif %}{% for d in doubts[:3] %}{{doubt(d)}}{% endfor %}</div>
+<section class="lead">
+<article><h2>每{{dash.chart.unit if dash.chart else '天'}}投递数</h2>
+{% if dash.chart %}{% set c=dash.chart %}<svg class="columns" width="100%" height="{{c.plot+38}}" role="img" aria-label="每{{c.unit}}投递数，明细见下方表格">
+{% for t in c.ticks %}<line class="{{'base' if not t.value else 'rule'}}" x1="0" x2="100%" y1="{{t.y+14.5}}" y2="{{t.y+14.5}}"/>{% if t.value %}<text x="0" y="{{t.y+10}}">{{t.value}}</text>{% endif %}{% endfor %}
+<svg y="14" width="100%" height="{{c.plot}}">
+{% for b in c.bars %}<g class="slot" data-value="{{b.count}} 个投递" data-name="{{b.name}}"><rect class="hit" x="{{b.x}}%" y="0" width="{{b.slot}}%" height="{{c.plot}}"/>{% if b.count %}<rect class="mark" x="{{b.middle}}%" y="{{b.y}}" width="{{c.wide}}" height="{{b.size+6}}" rx="{{4 if c.wide>10 else 3}}" transform="translate(-{{c.wide//2}} 0)"/>{% endif %}</g>{% endfor %}</svg>
+{% for b in c.bars if b.tick %}<text x="{{b.middle}}%" y="{{c.plot+32}}" text-anchor="middle">{{b.name.split(' ')[0]}}</text>{% endfor %}</svg>
+<details><summary>看表格</summary><table><thead><tr><th>日期</th><th>投递数</th></tr></thead><tbody>{% for b in c.bars if b.count %}<tr><td>{{b.name}}</td><td class="num">{{b.count}}</td></tr>{% endfor %}</tbody></table></details>
+{% if dash.undated %}<small>另有 {{dash.undated}} 个没收到投递回执，日期未知，不在图里</small>{% endif %}{% else %}<p>还没有带日期的投递回执</p>{% endif %}</article>
+{% if dash.next %}<aside class="slab"><p>下一场面试</p><strong>{{dash.next.company}}</strong><p><b>{{dash.next.time}}</b></p><p>{{dash.next.place or '来信未写明地点'}}</p><p class="end">{{dash.next.role}}{% if dash.next.link %}　<a href="/event/{{dash.next.link}}">看原信</a>{% endif %}</p></aside>
+{% else %}<aside class="slab"><p>回复率</p><strong class="huge">{{dash.rate}}%</strong><p class="end">{{dash.total}} 个投递里，{{dash.answered}} 个收到了回执以外的邮件，其中 {{dash.rejected}} 个是拒信。目前没有约好的面试。</p></aside>{% endif %}
+</section>
+<div class="stats">
+<a href="#all">投递<strong>{{dash.total}} <em>个</em></strong></a>
+<a href="#interviews">待进行的面试<strong>{{dash.coming}} <em>场</em></strong></a>
+<a href="#states">有回复<strong>{{dash.answered}} <em>个，占 {{dash.rate}}%</em></strong></a>
+<a href="#quiet">{{dash.silent}} 天以上没消息<strong>{{dash.quiet|length}} <em>个</em></strong></a>
+</div>
+<section class="grid"><div>
+<article id="interviews"><h2>面试</h2>
+{% if dash.meetings %}<table class="stack"><thead><tr><th>公司</th><th>时间</th><th>地点</th><th>进度</th><th>来源</th></tr></thead><tbody>
+{% for r in dash.meetings %}<tr><td><b>{{r.company}}</b><small>{{r.role or '岗位未写明'}}</small></td><td class="num">{{r.time}}</td><td>{{r.place or '来信未写明'}}</td><td class="num">{{r.state}}</td>{{source(r)}}</tr>{% endfor %}</tbody></table>{% else %}<p>还没有面试</p>{% endif %}</article>
+<article id="quiet"><h2>{{dash.silent}} 天以上没消息</h2>
+{% macro quiet(rows) %}<table class="stack"><thead><tr><th>公司</th><th>投递日期</th><th>没消息</th><th>来源</th></tr></thead><tbody>{% for r in rows %}<tr><td><b>{{r.company}}</b><small>{{r.role or '岗位未写明'}}</small></td><td class="num">{{r.applied or '未写明'}}</td><td class="num">{{r.days}} 天</td>{{source(r)}}</tr>{% endfor %}</tbody></table>{% endmacro %}
+{% if dash.quiet %}{{quiet(dash.quiet[:8])}}{% if dash.quiet|length>8 %}<details><summary>再看 {{dash.quiet|length-8}} 个</summary>{{quiet(dash.quiet[8:])}}</details>{% endif %}{% else %}<p>没有</p>{% endif %}</article>
+</div><aside>
+<article id="states"><h2>现在到哪一步</h2><dl class="ranks">
+{% for s in dash.states %}<div><dt>{{s.name}}</dt><dd><svg width="100%" height="10" aria-hidden="true"><rect class="mark" width="{{s.width}}%" height="10" rx="3"/><rect class="mark" width="3" height="10"/></svg><b>{{s.count}}</b></dd></div>{% endfor %}</dl></article>
+{% if dash.unlinked %}<article><h2>没归到岗位的邮件</h2><p>有 {{dash.unlinked}} 封没能确定属于哪个岗位，没有计入上面的数字。</p><p><a class="outline" href="/?view=review">去核对</a></p></article>{% endif %}
+</aside></section>
+<article id="all"><details><summary>全部投递，{{dash.total}} 个</summary><table class="stack"><thead><tr><th>公司</th><th>岗位</th><th>状态</th><th>投递日期</th><th>最近来信</th><th>来源</th></tr></thead><tbody>
+{% for r in dash.jobs %}<tr><td><b>{{r.company}}</b></td><td>{{r.role or '未写明'}}</td><td class="num">{{r.status}}{% if dash.doubted[r.id] %} <a href="/event/{{dash.doubted[r.id].id}}">可能收到了{{news[dash.doubted[r.id].label]}}</a>{% endif %}</td><td class="num">{{r.applied or '未写明'}}</td><td class="num">{{r.latest_mail}}</td>{{source(r)}}</tr>{% endfor %}</tbody></table></details></article>
+{% endif %}
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>

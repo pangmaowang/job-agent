@@ -1,0 +1,26 @@
+Senior AI Engineer, Automation Platform
+Base salary: $205,000 - $265,000 USD per year
+About Ledgerlane
+Ledgerlane builds accounting software for growing companies. Our customers close their books in days instead of weeks, and their finance teams spend that time on decisions rather than data entry.
+We are 140 people across two offices and we ship every day.
+About the role
+You will own the platform that runs our automation: how tasks are planned, which tools they may use, how every step is recorded, and how a person approves the result. Product teams build on what you make.
+What you will do
+Design the runtime that schedules long tasks and recovers them after a failure.
+Build evaluation sets with accountants, and use them to decide what ships.
+Set permission rules so that an automated task can never post a journal entry on its own.
+Work with product engineers who are new to language models.
+What we look for
+5+ years building backend systems in production.
+Hands-on experience with applications built on language models, including evaluation.
+Strong Python or TypeScript.
+Clear writing. Most of our decisions are made in documents.
+Nice to have
+Experience with accounting, audit or other regulated data.
+Location
+New York or Denver, three days a week in the office.
+Benefits
+Medical, dental and vision cover, a 401(k) match, and 16 weeks of parental leave.
+Staying safe
+Our recruiters only write from addresses ending in @ledgerlane.example. We never ask for payment, bank details or identity documents during hiring. If a message comes from any other domain, do not reply, and forward it to security@ledgerlane.example.
+Ledgerlane is an equal opportunity employer.

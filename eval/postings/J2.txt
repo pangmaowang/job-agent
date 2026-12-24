@@ -1,0 +1,23 @@
+Senior Software Engineer, Voice Assistant
+Remote, United States
+Opaline Health helps people find a doctor and book a visit in minutes.
+The team
+The voice assistant answers calls for medical offices. It books, moves and cancels visits, and hands the call to a person when it should.
+Your impact
+Lead projects from the first design to the last rollout.
+Improve how the assistant understands callers and keeps the schedule correct.
+Watch real calls with the support team and turn what you learn into fixes.
+Mentor two or three engineers.
+You will enjoy this role if you
+Like problems where a small mistake matters to a real person.
+Prefer simple designs and measure before you optimise.
+You have
+6+ years of professional software development.
+Built and run services that handle steady traffic.
+Worked with speech or language models in a product.
+Our stack
+Python and FastAPI for services, PostgreSQL and Redis for data, Kafka for events, React for internal tools. Everything runs on Kubernetes.
+Pay and benefits
+The base salary range is $170,000 to $215,000, depending on experience and location.
+Unlimited paid time off, a yearly learning budget, and health cover from the first day.
+Opaline Health values a team as varied as the patients it serves.

@@ -1,0 +1,24 @@
+Software Engineer, Web, Public Sector
+New York, NY; Austin, TX
+About Brightferry
+Brightferry makes saving and investing simple. Our public sector group builds savings programs that government agencies offer to their residents.
+About the role
+You will build the web application that residents use to open and manage an account. It has to be fast, accessible, and clear to someone who has never invested.
+What you will do
+Build features in React and TypeScript with designers and backend engineers.
+Meet WCAG 2.2 AA on every page, and test with people who use assistive technology.
+Keep page loads quick on old phones and slow networks.
+Take part in the on-call rotation, about one week in eight.
+What you bring
+3+ years of web development.
+Solid knowledge of React, TypeScript and browser performance.
+Care for detail in accessibility and plain language.
+Eligibility
+This role supports government contracts. Applicants must be U.S. citizens or lawful permanent residents. We cannot sponsor or accept work visas for this position. A background check is required after an offer.
+Pay
+Base pay depends on where you work.
+Zone 1 (New York, San Francisco Bay Area): $168,000 - $198,000 USD
+Zone 2 (Austin, Denver, Seattle): $148,000 - $174,000 USD
+Zone 3 (all other locations): $131,000 - $154,000 USD
+What we offer
+Retirement match, health cover for you and your family, and lunch in the office.

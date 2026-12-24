@@ -1,0 +1,20 @@
+{
+  "id": "J07",
+  "label": "interview_confirmed",
+  "application_id": "A",
+  "status": "interview",
+  "review": false,
+  "summary": "Maple Labs 的 ML-81 系统设计面试已确认，60 分钟，重点考查可扩展性。东部时间 12 月 17 日 14:00。",
+  "evidence": "Your 60-minute system design interview is confirmed for December 17, 2026, 11:00 AM PT.",
+  "interview_at": "2026-12-17T14:00:00-05:00",
+  "round": "system_design",
+  "tasks": [{"kind": "prepare_interview", "due_at": null}],
+  "close_tasks": [],
+  "materials": [
+    {"kind":"interview_brief","text":"邮件确认 60 分钟系统设计，重点是可扩展性。官方资料提到 API 设计及扩容取舍 [S1]。一位候选人回忆讨论了通知队列与重试 [S2]，仅供练习，不能推断必考。\n练习一，设计通知 API，说明幂等键、吞吐估算与限流。练习二，下游超时如何控制重试，如何识别重复投递？练习三，队列积压时如何扩容与观测延迟？\n今天用 15 分钟澄清需求和容量，25 分钟画出队列、消费者和存储，15 分钟推演故障，5 分钟复盘。可反问团队如何衡量通知可靠性。"}
+  ],
+  "research": "ready",
+  "source_ids": ["S1", "S2"],
+  "calls": [{"tool":"search","company":"Maple Labs","role":"Senior Software Engineer","round":"system_design"}],
+  "effects": []
+}

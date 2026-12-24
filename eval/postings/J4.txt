@@ -1,0 +1,22 @@
+Sr. Software Engineer - Member Experience
+Base salary: $172,000 - $203,000 USD per year
+About Mendwell
+Mendwell connects people with licensed therapists who take their insurance.
+About the role
+You will work on the pages and services that take a member from the first search to the first session. The team is six engineers, a designer and a product manager.
+Responsibilities
+Own features across a React front end and Node.js services.
+Run experiments that make it easier to finish a booking.
+Protect member privacy in every design.
+Help other engineers through reviews and pairing.
+Required qualifications
+5+ years of full-stack experience.
+Strong TypeScript, React and SQL.
+Experience with experiments and product metrics.
+Preferred qualifications
+Experience with health data and HIPAA.
+Where you can work
+This is a remote role. We can hire in most of the United States, but we are not able to employ people who live in Alaska, Hawaii, Louisiana or North Dakota at this time.
+Benefits
+Full medical cover, a home office budget, and a company-wide break in the last week of December.
+Mendwell welcomes applicants of every background.

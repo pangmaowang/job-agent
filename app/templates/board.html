@@ -1,0 +1,159 @@
+{% macro board_fields() -%}
+<input type="hidden" name="token" value="{{token}}">
+{% if selected %}<input type="hidden" name="target" value="{{selected.id}}">{% endif %}
+{%- endmacro %}
+{% macro jobform(j) %}
+<label>公司<input name="company" value="{{j.company}}" required {{'readonly' if j.status}}></label>
+<label>岗位<input name="role" value="{{j.role}}" required {{'readonly' if j.status}}></label>
+<label>职位编号<input name="req_id" value="{{j.req_id}}" placeholder="登记投递时必填" {{'readonly' if j.status}}></label>
+<label>职位描述<textarea rows="6" name="description" placeholder="请核对原始 JD，每行一项要求">{{j.description}}</textarea></label>
+{% endmacro %}
+{% macro linkform() %}
+<form class="linkform" method="post" action="/board/link">{{board_fields()}}<input type="url" name="link" required placeholder="粘贴职位链接，自动读出要求" aria-label="职位链接"><button class="primary">读取</button></form>
+{% if unread %}<p class="bad" role="alert">{{unread}}</p>{% endif %}<small>会打开这个网站，对方能看到你的 IP。内容由本地模型整理，请核对。</small>
+{% endmacro %}
+{% macro report(r) %}
+<h3>{{r.company}} · {{r.role}}</h3>
+<small>访问时间 {{stamp(r.date)}} · 两轮检索 · 多个来源可能转载同一内容</small>
+{% if r.errors %}<p class="bad">{{r.errors}} 次搜索失败，请检查 SearXNG 后重试。</p>{% endif %}
+{% for t in r.topics %}
+<div class="line"><b>{{loop.index}}　{{t.title}}</b>
+{% for d in t.docs %}
+<p><a href="{{d.url}}" target="_blank" rel="noopener noreferrer">[{{d.id}}] {{d.title}} ↗</a></p>
+<small>{{d.kind}} · {{'岗位名匹配' if d.role_match else '公司层面，岗位未核实'}} · {{d.host}} · 发布于 {{d.published or '未知'}}{{' · 个人经历，未经独立核实' if d.personal}}</small>
+<blockquote>{{d.excerpt}}</blockquote>
+{% else %}<p>未找到可引用的公开来源。</p>{% endfor %}
+{% if t.common %}<p>交叉核对　{% for d in t.docs %}[{{d.id}}]{% endfor %} 均提及 {{t.common|join('、')}}。仅为主题重合，具体结论仍需核实。</p>
+{% elif t.docs %}<p>缺少相互印证的信息，请向招聘方确认。</p>{% endif %}
+{% if t.amounts %}<p>两处均出现 {{t.amounts|join('、')}}，请核对地区、币种、职级和薪酬构成。</p>{% endif %}
+{% if t.different %}<p class="bad">来源中的金额不同，无法给出统一数值。</p>{% endif %}
+{% if t.common %}<small>推断 · 可优先向招聘方核实 {{t.common[0]}} 与目标岗位的关系。</small>{% endif %}
+{% if loop.first %}<div class="suggestion">自拟练习 · {% if 'system design' in t.common %}如何设计可重试且不重复发送的通知服务？{% elif 'coding' in t.common %}如何合并重叠区间并验证边界条件？{% else %}用一个已确认的项目说明你如何衡量技术方案的成效。{% endif %}</div>{% endif %}
+</div>{% endfor %}
+{% endmacro %}
+<a class="back" href="{{'/?view=board' if selected else '/'}}">← {{'全部岗位' if selected else '求职简报'}}</a>
+{% if not selected %}
+<div class="row"><h1>申请工作台</h1><button class="primary" data-open="add">＋ 新增岗位</button></div>
+<p>先准备材料，亲自提交后再登记投递。</p>
+<form class="linkform" method="post" action="/board/link">{{board_fields()}}<textarea name="link" rows="2" required placeholder="粘贴职位链接，自动读出要求。可以一次贴多个，每行一个" aria-label="职位链接"></textarea><button class="primary">读取</button></form>
+<ul id="link-progress" role="status" aria-live="polite"></ul>
+{% if unread %}<p class="bad" role="alert">{{unread}}</p>{% endif %}<small>会打开这些网站，对方能看到你的 IP。内容由本地模型整理，请核对。</small>
+<dialog id="add"><button class="close" aria-label="关闭">×</button><h2>新增待申请岗位</h2>
+<form method="post" action="/board/add">{{board_fields()}}{{jobform({})}}<button class="primary">保存到工作台</button></form></dialog>
+<section class="grid"><div>
+<article><div class="row"><h2>待申请 · {{leads|length}}</h2>
+{% if network %}<form action="/board/refresh" method="post">{{board_fields()}}<button class="outline">立即发现</button></form>{% endif %}</div>
+{% if scan.error %}<p class="bad">检索失败 · {{scan.error}} · {{scan.attempts}}/3　{{'稍后自动重试' if scan.attempts<3 else '请手动重试'}}</p>
+{% elif scan.requested %}<p>正在检索，请稍后 <a href="/?view=board">刷新结果 ↻</a></p>
+{% elif scan.last %}<small>上次检索 {{stamp(scan.last)}} · 新增 {{scan.count}} 个</small>{% endif %}
+{% for j in leads %}
+<a class="line rolelink" href="/?view=board&target={{j.id}}"><b>{{j.title or j.role}}</b><span> →</span>
+<small>{{j.company}} · {{j.req_id or '待核对编号'}} · {{stamp(j.found)}} 发现{% if j.url %} · {{j.published[:10] if j.published else '发布日期未知'}}{% endif %}</small>
+{% if j.flags %}<p class="bad">{{j.flags|join('；')}}</p>{% else %}<p>{{'技能匹配 · '+j.matches|join('、') if j.matches else '暂无匹配技能，需核对职位要求'}}</p>{% endif %}</a>
+{% else %}<div class="blank"><h3>从一个职位链接开始</h3><p>在上面粘贴链接，或点击「新增岗位」手动填写。</p></div>{% endfor %}
+</article>
+<article><h2>已投递 · {{roles|length}}</h2>
+{% for a in roles %}<a class="line roleline" href="/?view=board&target={{a.id}}"><span><b>{{a.company}}</b><small>{{a.role or '岗位未写明'}}{{' · ' ~ a.req_id if a.req_id}}</small></span><span class="badge {{'rejected' if a.status=='rejected' else 'receipt'}}">{{states.get(a.status)}}</span></a>
+{% else %}<p>登记过的岗位会出现在这里，方便跟踪邮件和面试。</p>{% endfor %}</article>
+</div><aside>
+<article id="apply-data"><h2>申请资料</h2><p>填表助手只用这里的内容，不会自己编答案，也不会提交。</p>
+<p>{{'✓' if ready.contact else '○'}} 联系方式　<button data-open="settings">{{'修改' if ready.contact else '去填写'}}</button></p>
+<p>{{'✓' if ready.resume else '○'}} 简历 PDF{% if ready.resume %}　{{ready.resume}}{% endif %}</p>
+<form method="post" action="/board/resume" enctype="multipart/form-data">{{board_fields()}}<input type="file" name="file" accept="application/pdf,.pdf" required aria-label="简历 PDF"><button class="outline">{{'换一份' if ready.resume else '保存简历'}}</button></form>
+<details {{'open' if not ready.answered}}><summary>{{'✓' if ready.answered else '○'}} 常见问题的答案，{{ready.answered}}/{{ready.total}}</summary>
+<form method="post" action="/board/answers">{{board_fields()}}<input type="hidden" name="had" value="{{had}}"><small>留空的不会填，会在申请页上标出来由你回答。</small>
+{% for k,(title,choices) in questions.items() %}<label>{{title}}{% if choices %}<select name="{{k}}"><option value="">不填</option>{% for v,name in choices %}<option value="{{v}}"{{' selected' if answers[k]==v}}>{{name}}</option>{% endfor %}</select>{% else %}<input name="{{k}}" maxlength="200" value="{{answers[k] or ''}}">{% endif %}</label>{% endfor %}
+<label>其他问题 · 每行一条，写成「问题 => 答案」<textarea name="more" rows="4" placeholder="What snack fuels your best ideas? => Apples">{% for q,a in answers.more or [] %}{{q}} => {{a}}
+{% endfor %}</textarea></label><button class="primary">保存答案</button></form></details>
+<details><summary>连接 Chrome 填表助手</summary><p>在扩展里输入一次配对码，之后点开就能用。</p>
+{% if pair %}<form><textarea rows="1" readonly aria-label="配对码">{{pair}}</textarea><button class="outline copy" type="button">复制配对码</button></form>{% endif %}
+<form method="post" action="/board/pair">{{board_fields()}}<button class="outline">{{'换一个配对码' if pair else '生成配对码'}}</button></form></details></article>
+<article><h2>简历原版</h2>
+<p>每次保存都会留档。生成时使用最近一版，将 <b>[PROJECTS]</b> 替换为匹配经历。无标记时附在文末。</p>
+{% for v in originals %}<a class="line" href="/draft/{{v.id}}">下载{{'当前' if loop.first else '历史'}}原版 · {{stamp(v.created)}} ↓</a>{% endfor %}
+<details><summary>添加文本原版</summary><form method="post" action="/board/original">{{board_fields()}}
+<textarea name="body" required rows="8" placeholder="粘贴已确认的简历，可用 [PROJECTS] 标注插入位置"></textarea>
+<label><input type="checkbox" name="confirm" required> 我已确认以上内容可用于求职申请</label>
+<button class="outline">保存原版</button></form></details></article>
+<article><div class="row"><h2>搜索设置</h2><span class="badge">{{'已启用' if network else '已关闭'}}</span></div>
+{% if network %}<form action="/board/disable" method="post">{{board_fields()}}<button class="outline">立即关闭 SearXNG 联网</button></form>{% endif %}
+<form action="/board/preferences" method="post">{{board_fields()}}
+<label>地区<input name="region" value="{{config.region}}" required></label>
+<label>公开职位关键词 · 每行一个<textarea rows="3" required name="keywords">{{config.keywords|join('\n')}}</textarea></label>
+<label>本地匹配技能 · 逗号分隔<input name="skills" placeholder="留空时从已确认经历提取" value="{{config.skills|join(', ')}}"></label>
+<label>搜索范围<select name="period"><option value="day">近 24 小时</option><option value="week" {{'selected' if config.period=='week'}}>近 7 天</option></select></label>
+<label>每日时间 · {{zone}}<input type="time" name="at" required value="{{config.at}}"></label>
+<small>需先启动本机 SearXNG。上游引擎可能看到公开公司、地区、职位、轮次和查询词。研究会访问结果网站，网站可见你的 IP。请勿输入私人信息。</small>
+<label><input type="checkbox" name="network" {{'checked' if network}}> 允许 SearXNG 搜索及公开网页读取</label>
+<label><input type="checkbox" name="daily" {{'checked' if config.daily}}> 每日自动发现，唤醒后补跑</label>
+<label><input type="checkbox" name="mail_searx" {{'checked' if mail_searx}}> 面试邮件也用 SearXNG · 仅限 PUBLIC_PAIRS</label>
+<button class="primary">保存搜索设置</button></form><small>Gmail 和旧版 Brave 开关在「设置与资料」中独立管理。</small></article>
+</aside></section>
+{% else %}
+{% set j=selected %}
+<div class="row"><h1>{{j.company}}</h1><span class="badge">{{states.get(j.status,'待申请')}}</span></div>
+{% for d in doubts if j.id in d.jobs|map(attribute='id') %}{{doubt(d)}}{% endfor %}
+<p>{{j.role}}　{{j.req_id}}</p>
+<section class="grid"><div>
+<article><div class="row"><h2>职位要求</h2>{% if j.url %}<a target="_blank" rel="noopener noreferrer" href="{{j.url}}">打开原始职位 ↗</a>{% endif %}</div>
+{% if not j.description %}{{linkform()}}{% endif %}
+{% if j.place or j.pay %}<p>{{[j.place,j.pay]|select|join('　·　')}}</p>{% endif %}
+{% if j.unsorted %}<p class="notice">没能自动挑出要求，下面是网页全文，请删去无关内容。</p>{% endif %}
+{% if j.title %}<p>{{j.title}}</p><blockquote>{{j.snippet}}</blockquote><small>搜索摘要仅供参考，请核对公司、职位名称并粘贴完整 JD。</small>{% endif %}
+<form method="post" action="/board/update" data-protect-edits>{{board_fields()}}{{jobform(j)}}
+<button class="outline">保存职位信息</button>
+{% if not j.status %}<details><summary>投递后登记</summary><p>仅更新本地状态，并启用后续邮件匹配。</p><button formaction="/board/applied">我已亲自投递，确认登记</button></details>{% endif %}</form></article>
+{% if j.duties %}<article><details><summary>工作内容，{{j.duties|length}} 条</summary><ul class="duties">{% for d in j.duties %}<li>{{d}}</li>{% endfor %}</ul></details></article>{% endif %}
+<article id="open"><h2>开放题 · {{open_rows|length}}</h2>
+<p>在申请页点「JobMail 填表助手 → 读出开放题」，题目会出现在这里。你确认过的答案只填给这个岗位。</p>
+{% if writer and writer.local %}<small>由这台 Mac 上的 {{writer.model}} 起草，内容不会发到外面。它容易选错经历、写套话，请多改几句。</small>
+{% elif writer %}<small>起草时会把题目、职位描述、你勾选的经历和写下的原因发给 {{writer.host}}（{{writer.model}}），不发邮件、姓名、联系方式、薪资和签证信息。</small>
+{% else %}<small>还没有接大模型，可以自己写。要接的话，在 .env 里填 WRITER_URL、WRITER_MODEL 和 WRITER_KEY。</small>{% endif %}
+{% for r in open_rows %}{% set here=open_problem and open_at==r.id|string %}
+<details class="openq line" id="open-{{r.id}}" {{'open' if here or (not r.confirmed and loop.length<4)}}><summary>{{'✓' if r.confirmed else '○'}} {{r.q}}</summary>
+{% if here %}<p class="bad" role="alert">{{open_problem}}</p>{% endif %}
+{% if r.blocked %}<p class="notice">申请页上写着：{{r.blocked}}</p>{% endif %}
+<form method="post" action="/board/open-save" data-protect-edits>{{board_fields()}}<input type="hidden" name="id" value="{{r.id}}"><button hidden>保存</button>{# Enter saves; only a click on 起草 sends anything #}
+<label>你的真实原因或想说的点<textarea name="note" rows="2" maxlength="2000" placeholder="一两句就好，用中文写也可以">{{r.note}}</textarea></label>
+<fieldset><legend>用哪几条经历</legend>{% for s in profile.facts or [] %}<label><input type="checkbox" name="fact" value="{{s}}" {{'checked' if s in r.facts}}> {{s}}</label>{% else %}<small>还没有经历。请先在右上角「设置与资料」的「本人确认的资料」里写几条真实经历，每行一条。</small>{% endfor %}</fieldset>
+{% if writer and not r.blocked %}<button class="{{'outline' if r.body else 'primary'}} write" formaction="/board/open-draft">{{'重新起草' if r.body else '起草'}}</button>{% endif %}
+{% if r.sentences|selectattr('there')|list %}<ol class="claims">{% for s in r.sentences %}{% if s.there %}<li class="{{'doubt' if s.why}}">{{s.text}}
+{% if s.why %}<small class="bad">{{s.why}}</small><label><input type="checkbox" name="keep" value="{{loop.index0}}" {{'checked' if r.confirmed}}> 属实，保留</label>{% endif %}
+{% for id,fact in s.basis %}<small>依据 {{'你写的原因' if id=='W' else '经历'}}：{{fact}}</small>{% endfor %}</li>{% endif %}{% endfor %}</ol>{% endif %}
+<label>答案{{'，最多 '~r.max~' 个字符' if r.max}}<textarea name="body" rows="7" maxlength="10000" placeholder="可以自己写，也可以先起草再改">{{r.body}}</textarea></label>
+<button class="{{'primary' if r.body and not r.confirmed else 'outline'}}" formaction="/board/open-confirm">{{'已确认，可以填' if r.confirmed else '确认，可以填'}}</button>
+<button class="outline">只保存</button> <button class="drop" formaction="/board/open-delete">删除这题</button>
+<small role="status">{% if r.usage %}{{r.model}} 起草，用了 {{r.usage[0]}} 输入、{{r.usage[1]}} 输出 token。标红靠机器核对，可能有漏，请自己读一遍。{% endif %}</small></form>
+{% if r.before %}<details><summary>起草前的内容</summary><pre>{{r.before}}</pre></details>{% endif %}</details>
+{% endfor %}
+<form class="linkform" method="post" action="/board/open-add">{{board_fields()}}<input name="q" required maxlength="1000" placeholder="也可以手动贴一道题" aria-label="开放题"><button class="outline">加上</button></form></article>
+<article><form method="post" action="/board/draft" id="draft-form">{{board_fields()}}<div class="row"><h2>定制申请材料</h2><button class="primary">{{'生成新版本' if versions else '生成草稿'}}</button></div></form>
+<small role="status" id="draft-status"></small><p>使用已保存的职位要求与本人确认的项目事实。每次生成和编辑都单独保存，导出前请补齐占位内容。</p></article>
+{% for kind,name in [('resume','简历'),('letter','Cover Letter'),('report','公开研究')] %}
+{% set group=versions|selectattr('kind','equalto',kind)|list %}
+{% if group %}<article data-history="{{kind}}"><h2>{{name}}</h2><small role="status"></small>
+{% for v in group %}<details {{'open' if loop.first}}><summary>版本 {{group|length-loop.index0}}　·　{{stamp(v.created)}}　{{'本人编辑' if v.edited else v.basis.mode}}</summary>
+{% if kind=='report' %}{{report(v.basis)}}{% else %}
+<form action="/board/edit" method="post" data-protect-edits>{{board_fields()}}<input name="version" type="hidden" value="{{v.id}}">
+<textarea name="body" rows="13" aria-label="{{name}}">{{v.body}}</textarea>
+<button class="outline">另存编辑</button><button type="button" class="copy">复制</button><a href="/draft/{{v.id}}">下载已保存版本 ↓</a></form>
+<details><summary>查看原稿依据</summary>{% if v.basis.source and kind=='resume' %}<a href="/draft/{{v.basis.source}}">查看生成时的简历原版 ↓</a>{% endif %}<small>{{v.basis.company}} · {{v.basis.role}}　本人编辑的内容请另行核实。</small>
+{% for s in v.basis.requirements %}<p>JD{{loop.index}}　{{s}}</p>{% else %}<p>未提供可用的 JD 要求</p>{% endfor %}
+{% for s in v.basis.facts %}<blockquote>F{{loop.index}}　{{s}}</blockquote>{% else %}<p>暂无可引用经历，请添加已确认事实。</p>{% endfor %}</details>
+{% endif %}</details>{% endfor %}</article>{% endif %}{% endfor %}
+</div><aside>
+{% if not j.status %}<article><h2>去申请</h2>
+{% if j.flags %}<p class="notice">{{j.flags|join('；')}}。请先核对原文。</p>{% endif %}
+<ol><li>打开申请页</li><li>点 Chrome 里的「JobMail 填表助手」，再点「填写」</li><li>核对标黄的地方，你自己点提交</li></ol>
+<p>{{'✓' if ready.contact else '○'}} 联系方式　{{'✓' if ready.resume else '○'}} 简历　{{'✓' if ready.answered else '○'}} 答案 {{ready.answered}}/{{ready.total}}</p>
+{% if j.url %}<a class="primary button" target="_blank" rel="noopener noreferrer" href="{{j.url}}">打开申请页 ↗</a>{% endif %}
+<p><a href="/?view=board#apply-data">管理申请资料</a></p><small>支持 Greenhouse 和 Ashby。求职信要先在左侧「另存编辑」且没有占位内容，才会一起附上。</small></article>{% endif %}
+<article><h2>公司与岗位研究</h2><p>查询面试、业务与技术栈、团队、薪资职级和福利。</p>
+{% if not network %}<a class="line" href="/?view=board">先启用公开搜索 →</a>
+{% elif pending_research %}<p>报告生成中，稍后 <a href="/?view=board&target={{j.id}}">刷新进度 ↻</a></p>
+{% else %}{% if research_error %}<p class="bad">上次研究失败 · {{research_error}}</p>{% endif %}
+<form action="/board/research" method="post">{{board_fields()}}<input name="public_company" required placeholder="公开公司名"><input name="public_role" required placeholder="通用岗位名">
+<label><input name="confirm" type="checkbox" required> 确认只含公开名称，允许将其作为查询词发送给上游引擎。</label><button class="outline">生成研究报告</button></form>{% endif %}</article>
+{% if j.status %}<article><h2>邮件与面试</h2>{% for e in timeline %}<a class="line" href="/event/{{e.id}}">{{e.out.summary}}</a>{% else %}<p>暂无关联的邮件</p>{% endfor %}</article>{% endif %}
+</aside></section>
+{% endif %}

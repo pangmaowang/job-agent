@@ -1,0 +1,22 @@
+Forward Deployed Engineer - East Coast
+Base salary: $210,000 - $250,000 USD per year
+Tallyvoice runs customer interviews with software. Research teams send a question in the morning and read the findings the same evening.
+What this job is
+You are the engineer our largest customers meet. You learn how their research works, connect our product to their systems, and bring what you learn back to the product team. About half of the job is writing code and half is working with people.
+What you will do
+Set up the product for new customers and stay until it works well.
+Build integrations with their survey, storage and reporting tools.
+Turn repeated requests into features that every customer can use.
+Run workshops for researchers and for their engineers.
+Travel
+Expect to be at customer sites often, about 40% of the time, mostly on the East Coast with a few trips to Europe each year.
+What we look for
+6+ years in software engineering, with time spent working directly with customers.
+Python and TypeScript, and comfort with APIs you have never seen before.
+Calm under pressure, and clear in front of a room.
+Good to have
+Experience with market research or audio data.
+What you get
+Meaningful equity, health cover, and a travel policy that respects your weekends.
+How we hire
+A first call, a practical exercise you can do at home, a day with the team, and references.
