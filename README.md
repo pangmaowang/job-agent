@@ -121,12 +121,20 @@ The [workbench guide](docs/WORKBENCH.md) covers the extension, open questions an
 
 ## 🧠 How it works
 
-### What it can do
+### Architecture
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/capabilities-en-dark.svg">
-  <img src="docs/images/capabilities-en-light.svg" width="980" alt="Four layers. What it can do: read mail, keep records, answer you, prepare replies and resumes, draft open answers, fill forms. Who does the work: Qwen 9B reads and picks, the writer model writes open answers, code does everything else. What it can use: tools, memory and data. What holds it back: quotes must match, mail is only data, there is no send or submit step, and you confirm.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture-en-dark.svg">
+  <img src="docs/images/architecture-en-light.svg" width="980" alt="Code architecture in four parts. Mail pipeline in workflow.py: a worker takes a queued email, then load, analyze, commit and supervise, and then retrieve, research, write, coach, assemble and publish. Ask box in assistant.py: a question goes through dates_in, then Qwen.chat calls four read-only lookups for up to five rounds and answers. Open questions in draft.py: your input, prepare, WRITE, CHECK, confirm and pack. Shared parts: model.py, decision.py, memory.py and store.py.">
 </picture>
+
+There are three separate paths, and code owns the control flow in all of them:
+
+- **Mail pipeline.** A ten-node LangGraph graph. `supervise` reads the to-dos and builds a list of steps, and each node hands over to the next one on the list. The model never picks the next node. `commit` saves the event before any drafting, so a failed search or draft can't lose an interview.
+- **Ask box.** The only place where the model calls tools. It gets four lookups on a read-only connection and at most five rounds.
+- **Open questions.** Two separate requests, one to draft and one to check. The checker sees only the sentences and your sources.
+
+### What it can do
 
 Each ability splits the work between a model, code and you:
 

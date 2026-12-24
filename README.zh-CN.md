@@ -121,12 +121,20 @@ make local
 
 ## 🧠 工作原理
 
-### 它能做什么
+### 代码架构
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/capabilities-zh-dark.svg">
-  <img src="docs/images/capabilities-zh-light.svg" width="980" alt="共四层。能做什么：读邮件、记投递、回答提问、备材料、起草开放题答案、填申请表。谁来做：Qwen 9B 阅读和挑选，起草模型写开放题，其余全部由代码做。能用什么：工具、记忆、数据。靠什么管住：原句必须对得上，邮件只当数据，没有发送和提交这一步，由你确认。">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/architecture-zh-dark.svg">
+  <img src="docs/images/architecture-zh-light.svg" width="980" alt="代码架构，共四部分。邮件流水线 workflow.py：后台线程取一封邮件，依次经过 load、analyze、commit、supervise，再按计划走 retrieve、research、write、coach、assemble、publish。问一问 assistant.py：问题先经过 dates_in，再由 Qwen.chat 调用四个只读查询，最多五轮，然后回答。开放题 draft.py：你的输入、prepare、WRITE、CHECK、confirm、pack。公共部分：model.py、decision.py、memory.py、store.py。">
 </picture>
+
+一共三条互相独立的路径，下一步走哪都由代码决定：
+
+- **邮件流水线。** 一张十个节点的 LangGraph 图。`supervise` 按待办排出步骤清单，每个节点做完就交给清单上的下一个，下一个节点不由模型来选。`commit` 在写草稿之前先把事件存好，搜索或起草失败也不会丢掉面试。
+- **问一问。** 只有这里由模型调用工具：四个查询，只读连接，最多五轮。
+- **开放题。** 起草和核对是两次独立的请求，核对时只看得到句子和你的素材。
+
+### 它能做什么
 
 每项能力都由模型、代码和你分工：
 

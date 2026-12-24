@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 878" width="980" height="878" role="img" aria-label="Code architecture of the agent" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Noto Sans SC',sans-serif">
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#8a929c"/></marker></defs>
+<rect width="980" height="878" rx="14" fill="#ffffff"/>
+<rect x="20" y="15" width="18" height="16" rx="5" fill="#ffe88f" stroke="#e0b400" stroke-width="1.5"/>
+<text x="46.0" y="28" font-size="13" font-weight="400" fill="#59616b" text-anchor="start">calls Qwen 9B</text>
+<rect x="160.39999999999998" y="15" width="18" height="16" rx="5" fill="#dfe6ff" stroke="#7a90e8" stroke-width="1.5"/>
+<text x="186.4" y="28" font-size="13" font-weight="400" fill="#59616b" text-anchor="start">calls the writer model</text>
+<rect x="362.0" y="15" width="18" height="16" rx="5" fill="#ffffff" stroke="#c9ced4" stroke-width="1.5"/>
+<text x="388.0" y="28" font-size="13" font-weight="400" fill="#59616b" text-anchor="start">plain code</text>
+<rect x="482.0" y="15" width="18" height="16" rx="5" fill="#d9f2e3" stroke="#5bb585" stroke-width="1.5"/>
+<text x="508.0" y="28" font-size="13" font-weight="400" fill="#59616b" text-anchor="start">you</text>
+<rect x="554.4" y="15" width="18" height="16" rx="5" fill="#ffffff" stroke="#c9ced4" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="580.4" y="28" font-size="13" font-weight="400" fill="#59616b" text-anchor="start">runs only if planned</text>
+<rect x="4" y="46" width="972" height="334" rx="14" fill="#f6f7f8"/>
+<text x="20" y="73" font-size="15" font-weight="700" fill="#14171a">Mail pipeline<tspan dx="10" font-size="12.5" font-weight="400" fill="#59616b">workflow.py · one LangGraph graph, run once per email</tspan></text>
+<rect x="20" y="114" width="140" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="31.0" y="139" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">store.work()</text>
+<text x="31.0" y="161" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">next queued email</text>
+<text x="31.0" y="183" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">web.py worker</text>
+<rect x="180" y="114" width="140" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="191.0" y="139" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">load</text>
+<text x="191.0" y="161" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">saved before?</text>
+<text x="191.0" y="183" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">events table</text>
+<rect x="340" y="114" width="140" height="86" rx="10" fill="#ffe88f" stroke="#e0b400" stroke-width="1.6"/>
+<text x="351.0" y="139" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">analyze</text>
+<text x="351.0" y="161" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">label, match, enroll</text>
+<text x="351.0" y="183" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">decide(), ledger.py</text>
+<rect x="500" y="114" width="140" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="511.0" y="139" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">commit</text>
+<text x="511.0" y="161" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">saves event + to-dos</text>
+<text x="511.0" y="183" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">store.record()</text>
+<rect x="660" y="114" width="140" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="671.0" y="139" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">supervise</text>
+<text x="671.0" y="161" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">plans the next steps</text>
+<text x="671.0" y="183" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">run.plan</text>
+<rect x="20" y="276" width="140" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="31.0" y="301" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">retrieve</text>
+<text x="31.0" y="323" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">facts, requirements</text>
+<text x="31.0" y="345" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">knowledge.py</text>
+<rect x="180" y="276" width="140" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="191.0" y="301" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">research</text>
+<text x="191.0" y="323" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">search, 7-day cache</text>
+<text x="191.0" y="345" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">public_search()</text>
+<rect x="340" y="276" width="140" height="86" rx="10" fill="#ffe88f" stroke="#e0b400" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="351.0" y="301" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">write</text>
+<text x="351.0" y="323" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">picks facts for a reply</text>
+<text x="351.0" y="345" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">generation.py</text>
+<rect x="500" y="276" width="140" height="86" rx="10" fill="#ffe88f" stroke="#e0b400" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="511.0" y="301" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">coach</text>
+<text x="511.0" y="323" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">practice questions</text>
+<text x="511.0" y="345" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">generation.py</text>
+<rect x="660" y="276" width="140" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="671.0" y="301" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">assemble</text>
+<text x="671.0" y="323" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">drafts, checklist</text>
+<text x="671.0" y="345" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">materials.py</text>
+<rect x="820" y="276" width="140" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="831.0" y="301" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">publish</text>
+<text x="831.0" y="323" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">keeps your edits</text>
+<text x="831.0" y="345" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">store.publish()</text>
+<path d="M162 157.0H177" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M322 157.0H337" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M482 157.0H497" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M642 157.0H657" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M162 319.0H177" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M322 319.0H337" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M482 319.0H497" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M642 319.0H657" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M802 319.0H817" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M250.0 112V104Q250.0 96 258.0 96H722.0Q730.0 96 730.0 104V110" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<text x="490.0" y="91" font-size="11.5" font-weight="400" fill="#59616b" text-anchor="middle">already saved: resume here</text>
+<path d="M410.0 202V213" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<text x="410.0" y="228" font-size="11.5" font-weight="400" fill="#59616b" text-anchor="middle">END · irrelevant or duplicate</text>
+<path d="M730.0 202V236Q730.0 244 722.0 244H98.0Q90.0 244 90.0 252V272" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M802 157.0H882.0Q890.0 157.0 890.0 165.0V272" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<text x="884.0" y="149.0" font-size="11.5" font-weight="400" fill="#59616b" text-anchor="middle">no to-dos</text>
+<rect x="4" y="392" width="972" height="176" rx="14" fill="#f6f7f8"/>
+<text x="20" y="419" font-size="15" font-weight="700" fill="#14171a">Ask box<tspan dx="10" font-size="12.5" font-weight="400" fill="#59616b">assistant.py · a tool-calling loop over your records</tspan></text>
+<rect x="20" y="464" width="140" height="86" rx="10" fill="#d9f2e3" stroke="#5bb585" stroke-width="1.6"/>
+<text x="31.0" y="489" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">question</text>
+<text x="31.0" y="511" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">typed on the page</text>
+<text x="31.0" y="533" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">/ask</text>
+<rect x="180" y="464" width="140" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="191.0" y="489" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">dates_in()</text>
+<text x="191.0" y="511" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">works out the dates</text>
+<text x="191.0" y="533" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">daywords.py</text>
+<rect x="340" y="464" width="140" height="86" rx="10" fill="#ffe88f" stroke="#e0b400" stroke-width="1.6"/>
+<text x="351.0" y="489" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">Qwen.chat()</text>
+<text x="351.0" y="511" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">looks up, answers</text>
+<text x="351.0" y="533" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">model.py</text>
+<rect x="500" y="464" width="140" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="511.0" y="489" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">4 lookups</text>
+<text x="511.0" y="511" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">jobs, interviews,</text>
+<text x="511.0" y="533" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">one company, to-dos</text>
+<rect x="660" y="464" width="140" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="671.0" y="489" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">answer</text>
+<text x="671.0" y="511" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">text + the rows found</text>
+<text x="671.0" y="533" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">shown on the page</text>
+<path d="M162 507.0H177" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M322 507.0H337" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M482 494H497" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M498 520H483" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M410.0 462V454Q410.0 446 418.0 446H722.0Q730.0 446 730.0 454V460" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<text x="570.0" y="441" font-size="11.5" font-weight="400" fill="#59616b" text-anchor="middle">no more lookups</text>
+<text x="490.0" y="563" font-size="11.5" font-weight="400" fill="#59616b" text-anchor="middle">up to 5 rounds</text>
+<text x="820.0" y="492" font-size="11.5" font-weight="400" fill="#59616b" text-anchor="start">Read-only connection.</text>
+<text x="820.0" y="510" font-size="11.5" font-weight="400" fill="#59616b" text-anchor="start">No tool can write,</text>
+<text x="820.0" y="528" font-size="11.5" font-weight="400" fill="#59616b" text-anchor="start">send or go online.</text>
+<rect x="4" y="580" width="972" height="140" rx="14" fill="#f6f7f8"/>
+<text x="20" y="607" font-size="15" font-weight="700" fill="#14171a">Open questions<tspan dx="10" font-size="12.5" font-weight="400" fill="#59616b">draft.py and apply.py · one draft request, one check request</tspan></text>
+<rect x="20" y="622" width="140" height="86" rx="10" fill="#d9f2e3" stroke="#5bb585" stroke-width="1.6"/>
+<text x="31.0" y="647" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">your input</text>
+<text x="31.0" y="669" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">reasons and facts</text>
+<text x="31.0" y="691" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">job page</text>
+<rect x="180" y="622" width="140" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="191.0" y="647" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">prepare()</text>
+<text x="191.0" y="669" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">stops private data</text>
+<text x="191.0" y="691" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">draft.py</text>
+<rect x="340" y="622" width="140" height="86" rx="10" fill="#dfe6ff" stroke="#7a90e8" stroke-width="1.6"/>
+<text x="351.0" y="647" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">WRITE</text>
+<text x="351.0" y="669" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">drafts the answer</text>
+<text x="351.0" y="691" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">draft.write()</text>
+<rect x="500" y="622" width="140" height="86" rx="10" fill="#dfe6ff" stroke="#7a90e8" stroke-width="1.6"/>
+<text x="511.0" y="647" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">CHECK</text>
+<text x="511.0" y="669" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">looks for loose claims</text>
+<text x="511.0" y="691" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">draft.write()</text>
+<rect x="660" y="622" width="140" height="86" rx="10" fill="#d9f2e3" stroke="#5bb585" stroke-width="1.6"/>
+<text x="671.0" y="647" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">confirm()</text>
+<text x="671.0" y="669" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">you settle red lines</text>
+<text x="671.0" y="691" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">draft.py</text>
+<rect x="820" y="622" width="140" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="831.0" y="647" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">pack()</text>
+<text x="831.0" y="669" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">answers for the form</text>
+<text x="831.0" y="691" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">apply.py → extension</text>
+<path d="M162 665.0H177" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M322 665.0H337" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M482 665.0H497" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M642 665.0H657" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M802 665.0H817" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<rect x="4" y="732" width="972" height="140" rx="14" fill="#f6f7f8"/>
+<text x="20" y="759" font-size="15" font-weight="700" fill="#14171a">Shared parts<tspan dx="10" font-size="12.5" font-weight="400" fill="#59616b">model.py serves the first two paths · open questions use their own client</tspan></text>
+<rect x="20.0" y="774" width="223.0" height="86" rx="10" fill="#ffe88f" stroke="#e0b400" stroke-width="1.6"/>
+<text x="31.0" y="799" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">model.py</text>
+<text x="31.0" y="821" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">JSON schema, validation, one retry</text>
+<text x="31.0" y="843" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">→ oMLX on 127.0.0.1:8000</text>
+<rect x="259.0" y="774" width="223.0" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="270.0" y="799" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">decision.py</text>
+<text x="270.0" y="821" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">checks quotes, dates and matches</text>
+<text x="270.0" y="843" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">can overrule the model</text>
+<rect x="498.0" y="774" width="223.0" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="509.0" y="799" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">memory.py</text>
+<text x="509.0" y="821" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">notes you confirmed or typed</text>
+<text x="509.0" y="843" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">read by analyze and write</text>
+<rect x="737.0" y="774" width="223.0" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="748.0" y="799" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">store.py</text>
+<text x="748.0" y="821" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">one SQLite file and the job queue</text>
+<text x="748.0" y="843" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">mail, events, applications</text>
+</svg>

@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 878" width="980" height="878" role="img" aria-label="智能体的代码架构" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Noto Sans SC',sans-serif">
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#8a929c"/></marker></defs>
+<rect width="980" height="878" rx="14" fill="#ffffff"/>
+<rect x="20" y="15" width="18" height="16" rx="5" fill="#ffe88f" stroke="#e0b400" stroke-width="1.5"/>
+<text x="46.0" y="28" font-size="13" font-weight="400" fill="#59616b" text-anchor="start">调用 Qwen 9B</text>
+<rect x="152.39999999999998" y="15" width="18" height="16" rx="5" fill="#dfe6ff" stroke="#7a90e8" stroke-width="1.5"/>
+<text x="178.4" y="28" font-size="13" font-weight="400" fill="#59616b" text-anchor="start">调用起草模型</text>
+<rect x="282.4" y="15" width="18" height="16" rx="5" fill="#ffffff" stroke="#c9ced4" stroke-width="1.5"/>
+<text x="308.4" y="28" font-size="13" font-weight="400" fill="#59616b" text-anchor="start">普通代码</text>
+<rect x="386.4" y="15" width="18" height="16" rx="5" fill="#d9f2e3" stroke="#5bb585" stroke-width="1.5"/>
+<text x="412.4" y="28" font-size="13" font-weight="400" fill="#59616b" text-anchor="start">你</text>
+<rect x="451.4" y="15" width="18" height="16" rx="5" fill="#ffffff" stroke="#c9ced4" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="477.4" y="28" font-size="13" font-weight="400" fill="#59616b" text-anchor="start">计划里有才执行</text>
+<rect x="4" y="46" width="972" height="334" rx="14" fill="#f6f7f8"/>
+<text x="20" y="73" font-size="15" font-weight="700" fill="#14171a">邮件流水线<tspan dx="10" font-size="12.5" font-weight="400" fill="#59616b">workflow.py · 一张 LangGraph 图，每封邮件跑一次</tspan></text>
+<rect x="20" y="114" width="140" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="31.0" y="139" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">store.work()</text>
+<text x="31.0" y="161" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">从队列取一封邮件</text>
+<text x="31.0" y="183" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">web.py 后台线程</text>
+<rect x="180" y="114" width="140" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="191.0" y="139" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">load</text>
+<text x="191.0" y="161" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">之前存过吗</text>
+<text x="191.0" y="183" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">events 表</text>
+<rect x="340" y="114" width="140" height="86" rx="10" fill="#ffe88f" stroke="#e0b400" stroke-width="1.6"/>
+<text x="351.0" y="139" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">analyze</text>
+<text x="351.0" y="161" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">分类、匹配、登记</text>
+<text x="351.0" y="183" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">decide(), ledger.py</text>
+<rect x="500" y="114" width="140" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="511.0" y="139" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">commit</text>
+<text x="511.0" y="161" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">保存事件和待办</text>
+<text x="511.0" y="183" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">store.record()</text>
+<rect x="660" y="114" width="140" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="671.0" y="139" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">supervise</text>
+<text x="671.0" y="161" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">排出后面的步骤</text>
+<text x="671.0" y="183" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">run.plan</text>
+<rect x="20" y="276" width="140" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="31.0" y="301" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">retrieve</text>
+<text x="31.0" y="323" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">找经历和岗位要求</text>
+<text x="31.0" y="345" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">knowledge.py</text>
+<rect x="180" y="276" width="140" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="191.0" y="301" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">research</text>
+<text x="191.0" y="323" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">搜索，缓存 7 天</text>
+<text x="191.0" y="345" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">public_search()</text>
+<rect x="340" y="276" width="140" height="86" rx="10" fill="#ffe88f" stroke="#e0b400" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="351.0" y="301" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">write</text>
+<text x="351.0" y="323" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">为回复挑经历</text>
+<text x="351.0" y="345" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">generation.py</text>
+<rect x="500" y="276" width="140" height="86" rx="10" fill="#ffe88f" stroke="#e0b400" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="511.0" y="301" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">coach</text>
+<text x="511.0" y="323" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">出练习题</text>
+<text x="511.0" y="345" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">generation.py</text>
+<rect x="660" y="276" width="140" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="671.0" y="301" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">assemble</text>
+<text x="671.0" y="323" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">整理草稿和清单</text>
+<text x="671.0" y="345" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">materials.py</text>
+<rect x="820" y="276" width="140" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="831.0" y="301" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">publish</text>
+<text x="831.0" y="323" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">不覆盖你的修改</text>
+<text x="831.0" y="345" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">store.publish()</text>
+<path d="M162 157.0H177" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M322 157.0H337" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M482 157.0H497" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M642 157.0H657" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M162 319.0H177" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M322 319.0H337" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M482 319.0H497" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M642 319.0H657" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M802 319.0H817" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M250.0 112V104Q250.0 96 258.0 96H722.0Q730.0 96 730.0 104V110" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<text x="490.0" y="91" font-size="11.5" font-weight="400" fill="#59616b" text-anchor="middle">已存过：从这里继续</text>
+<path d="M410.0 202V213" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<text x="410.0" y="228" font-size="11.5" font-weight="400" fill="#59616b" text-anchor="middle">END · 无关或重复</text>
+<path d="M730.0 202V236Q730.0 244 722.0 244H98.0Q90.0 244 90.0 252V272" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M802 157.0H882.0Q890.0 157.0 890.0 165.0V272" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<text x="884.0" y="149.0" font-size="11.5" font-weight="400" fill="#59616b" text-anchor="middle">没有待办</text>
+<rect x="4" y="392" width="972" height="176" rx="14" fill="#f6f7f8"/>
+<text x="20" y="419" font-size="15" font-weight="700" fill="#14171a">问一问<tspan dx="10" font-size="12.5" font-weight="400" fill="#59616b">assistant.py · 查询你的记录的工具调用循环</tspan></text>
+<rect x="20" y="464" width="140" height="86" rx="10" fill="#d9f2e3" stroke="#5bb585" stroke-width="1.6"/>
+<text x="31.0" y="489" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start">提问</text>
+<text x="31.0" y="511" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">在网页上输入</text>
+<text x="31.0" y="533" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">/ask</text>
+<rect x="180" y="464" width="140" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="191.0" y="489" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">dates_in()</text>
+<text x="191.0" y="511" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">先算好日期</text>
+<text x="191.0" y="533" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">daywords.py</text>
+<rect x="340" y="464" width="140" height="86" rx="10" fill="#ffe88f" stroke="#e0b400" stroke-width="1.6"/>
+<text x="351.0" y="489" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">Qwen.chat()</text>
+<text x="351.0" y="511" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">选查询，写回答</text>
+<text x="351.0" y="533" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">model.py</text>
+<rect x="500" y="464" width="140" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="511.0" y="489" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start">4 个查询</text>
+<text x="511.0" y="511" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">投递、面试、</text>
+<text x="511.0" y="533" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">某家公司、待办</text>
+<rect x="660" y="464" width="140" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="671.0" y="489" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start">回答</text>
+<text x="671.0" y="511" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">文字和查到的明细</text>
+<text x="671.0" y="533" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">显示在网页上</text>
+<path d="M162 507.0H177" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M322 507.0H337" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M482 494H497" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M498 520H483" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M410.0 462V454Q410.0 446 418.0 446H722.0Q730.0 446 730.0 454V460" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<text x="570.0" y="441" font-size="11.5" font-weight="400" fill="#59616b" text-anchor="middle">不用再查</text>
+<text x="490.0" y="563" font-size="11.5" font-weight="400" fill="#59616b" text-anchor="middle">最多 5 轮</text>
+<text x="820.0" y="492" font-size="11.5" font-weight="400" fill="#59616b" text-anchor="start">数据库只读连接，</text>
+<text x="820.0" y="510" font-size="11.5" font-weight="400" fill="#59616b" text-anchor="start">没有写入、发送</text>
+<text x="820.0" y="528" font-size="11.5" font-weight="400" fill="#59616b" text-anchor="start">或联网的工具。</text>
+<rect x="4" y="580" width="972" height="140" rx="14" fill="#f6f7f8"/>
+<text x="20" y="607" font-size="15" font-weight="700" fill="#14171a">开放题<tspan dx="10" font-size="12.5" font-weight="400" fill="#59616b">draft.py 和 apply.py · 起草一次请求，核对一次请求</tspan></text>
+<rect x="20" y="622" width="140" height="86" rx="10" fill="#d9f2e3" stroke="#5bb585" stroke-width="1.6"/>
+<text x="31.0" y="647" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start">你的输入</text>
+<text x="31.0" y="669" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">原因和勾选的经历</text>
+<text x="31.0" y="691" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">岗位页</text>
+<rect x="180" y="622" width="140" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="191.0" y="647" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">prepare()</text>
+<text x="191.0" y="669" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">拦下隐私内容</text>
+<text x="191.0" y="691" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">draft.py</text>
+<rect x="340" y="622" width="140" height="86" rx="10" fill="#dfe6ff" stroke="#7a90e8" stroke-width="1.6"/>
+<text x="351.0" y="647" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">WRITE</text>
+<text x="351.0" y="669" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">起草答案</text>
+<text x="351.0" y="691" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">draft.write()</text>
+<rect x="500" y="622" width="140" height="86" rx="10" fill="#dfe6ff" stroke="#7a90e8" stroke-width="1.6"/>
+<text x="511.0" y="647" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">CHECK</text>
+<text x="511.0" y="669" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">找没有依据的说法</text>
+<text x="511.0" y="691" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">draft.write()</text>
+<rect x="660" y="622" width="140" height="86" rx="10" fill="#d9f2e3" stroke="#5bb585" stroke-width="1.6"/>
+<text x="671.0" y="647" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">confirm()</text>
+<text x="671.0" y="669" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">你处理标红的句子</text>
+<text x="671.0" y="691" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">draft.py</text>
+<rect x="820" y="622" width="140" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="831.0" y="647" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">pack()</text>
+<text x="831.0" y="669" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">交给填表扩展</text>
+<text x="831.0" y="691" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">apply.py → 扩展</text>
+<path d="M162 665.0H177" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M322 665.0H337" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M482 665.0H497" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M642 665.0H657" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<path d="M802 665.0H817" stroke="#8a929c" stroke-width="1.7" fill="none" stroke-linejoin="round" marker-end="url(#a)" />
+<rect x="4" y="732" width="972" height="140" rx="14" fill="#f6f7f8"/>
+<text x="20" y="759" font-size="15" font-weight="700" fill="#14171a">公共部分<tspan dx="10" font-size="12.5" font-weight="400" fill="#59616b">model.py 供前两条路径使用 · 开放题有自己的客户端</tspan></text>
+<rect x="20.0" y="774" width="223.0" height="86" rx="10" fill="#ffe88f" stroke="#e0b400" stroke-width="1.6"/>
+<text x="31.0" y="799" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">model.py</text>
+<text x="31.0" y="821" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">JSON 约束、校验、重试一次</text>
+<text x="31.0" y="843" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">→ oMLX 127.0.0.1:8000</text>
+<rect x="259.0" y="774" width="223.0" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="270.0" y="799" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">decision.py</text>
+<text x="270.0" y="821" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">核对原句、日期和岗位</text>
+<text x="270.0" y="843" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">可以推翻模型的判断</text>
+<rect x="498.0" y="774" width="223.0" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="509.0" y="799" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">memory.py</text>
+<text x="509.0" y="821" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">你确认或写下的提示</text>
+<text x="509.0" y="843" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">analyze 和 write 会读</text>
+<rect x="737.0" y="774" width="223.0" height="86" rx="10" fill="#ffffff" stroke="#c9ced4" stroke-width="1.6"/>
+<text x="748.0" y="799" font-size="14.5" font-weight="700" fill="#14171a" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">store.py</text>
+<text x="748.0" y="821" font-size="12" font-weight="400" fill="#14171a" text-anchor="start">一个 SQLite 文件，含任务队列</text>
+<text x="748.0" y="843" font-size="10" font-weight="400" fill="#59616b" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">邮件、事件、投递</text>
+</svg>
