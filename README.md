@@ -4,9 +4,8 @@
 
 # Job Agent
 
-**A job-search assistant that runs on your own Mac.**<br>
-A 9B model reads your recruiting email, keeps the records and writes first drafts.<br>
-You decide what gets sent.
+**A local-first, private job-search agent.**<br>
+Runs on your own machine, even a 16 GB Mac mini. You decide what gets sent.
 
 English · [中文](README.zh-CN.md)
 
