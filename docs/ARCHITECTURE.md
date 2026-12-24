@@ -41,7 +41,7 @@ Facts are matched by sparse search on Chinese and English terms and Chinese char
 | Ask box and dashboard | `app/assistant.py`, `app/daywords.py`, `app/dashboard.py` |
 | Workbench and job pages | `app/board.py`, `app/posting.py`, `app/browser.py` |
 | Public search | `app/public_web.py`, `search/` |
-| Application details and open questions | `app/apply.py`, `app/draft.py` |
+| Application details and open questions | `app/apply.py`, `app/draft.py`, `app/route.py` |
 | Chrome extension | `extension/` |
 | Evaluation | `eval/`, `app/evaluate.py`, `app/eval_adapter.py`, `app/benchmark.py` |
 

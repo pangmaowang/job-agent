@@ -1128,6 +1128,11 @@ tbody tr:hover td {
   flex: none;
   margin-top: 4px;
 }
+.openq .kind {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-left: 2px solid var(--rule);
+}
 .claims {
   margin: 18px 0;
   padding: 0;

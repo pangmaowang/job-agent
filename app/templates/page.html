@@ -99,7 +99,7 @@
 {% for j in errors %}<form method="post" action="/action/retry" class="line">{{fields(j.id)}}{{j.subject}} · {{'提取' if j.phase=='extract' else '准备材料'}} · {{j.error or '处理中'}}{% if j.error %} ({{j.attempts}}/3) <button>重试</button>{% endif %}</form>{% endfor %}
 {% if errors %}<a href="/">刷新进度 ↻</a>{% endif %}</article></aside></section>
 {% endif %}
-<footer>数据只在这台 Mac 上{{'，除了你点「起草」时发给 ' ~ writer.host ~ ' 的内容' if writer and not writer.local}}。回复和提交都由你本人操作。</footer></main>
+<footer>数据只在这台 Mac 上{{'，除了你点「用 ' ~ writers.large.model ~ ' 起草」时发给 ' ~ writers.large.host ~ ' 的内容' if writers.large}}。回复和提交都由你本人操作。</footer></main>
 {% if not demo %}
 <dialog id="import"><button class="close" aria-label="关闭">×</button><h2>导入邮件</h2>
 <p>粘贴一封求职邮件，由本地模型分析。</p>

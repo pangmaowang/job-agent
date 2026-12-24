@@ -158,7 +158,7 @@ There are three separate paths, and code owns the control flow in all of them:
 
 - **Mail pipeline.** A ten-node LangGraph graph. `supervise` reads the to-dos and builds a list of steps, and each node hands over to the next one on the list. The model never picks the next node. `commit` saves the event before any drafting, so a failed search or draft can't lose an interview.
 - **Ask box.** The only place where the model calls tools. It gets four lookups on a read-only connection and at most five rounds. When a question can only mean one lookup, code runs it first and saves a model call.
-- **Open questions.** Two separate requests, one to draft and one to check. The checker sees only the sentences and your sources.
+- **Open questions.** Qwen names the kind of question, code suggests which model should write, and you click. Then two separate requests, one to draft and one to check. The checker sees only the sentences and your sources.
 
 ### What it can do
 
@@ -267,11 +267,24 @@ Claude did better in both comparisons, but the gaps call for different fixes. Wi
 | Dates, job matching, status changes | Code | One right answer, so no model needed |
 | Questions about your applications | Qwen 9B picks the lookup, code reads the records | 37/41 with code handling the dates |
 | Resumes and cover letters | Qwen 9B, local | It only selects from facts you confirmed |
-| Open questions on forms | A large model, if you connect one | Claude won 9 of 10 |
+| Open questions on forms | A router suggests the local or the large model, and you click | Claude won 9 of 10, so stories, motives and opinions go to the large one |
 
 A large model gets only the question, the job posting, the experience you ticked and the reasons you typed. Then every sentence is checked against those sources, and you confirm the answer before it can be filled in.
 
-**Where this stands:** you choose the drafting model in `.env`, and any service with an OpenAI-style chat API should work. Mine still points at the local Qwen, so I haven't measured this route with a large model connected. Choosing a model automatically by how hard the question is remains a plan.
+**The router.** Fixed rules come first: private topics and companies that ban AI are never drafted. Then Qwen names the kind of question, and a table picks the model. I don't ask Qwen whether it could answer well, because it doesn't notice when it picks the wrong experience.
+
+| Kind of question | Suggested writer |
+|---|---|
+| Simple fact, such as "Do you know SQL?" | Local Qwen |
+| Story, motive or opinion | Large model |
+| Only you can know, such as a start date | You |
+| Unclear | You choose |
+
+The suggestion only decides which button comes first. Nothing is sent until you click, and a local draft with many red sentences comes with advice to switch.
+
+On 40 real questions from public forms (`eval/route_eval.py`), run once, it picked the right place for **37**. The fixed rules alone got 20, and always using one model got 20 at best. In all 3 misses a question only I could answer was taken for a simple fact, which stays on the Mac. I set the expected answers myself, before writing the prompt.
+
+**Where this stands:** you choose the drafting model in `.env`, and any service with an OpenAI-style chat API should work. Mine still points at the local Qwen, so I haven't measured the answers a connected large model writes.
 
 ## 🔒 What leaves your computer
 

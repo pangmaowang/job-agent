@@ -41,7 +41,7 @@
 | 问一问和数据面板 | `app/assistant.py`、`app/daywords.py`、`app/dashboard.py` |
 | 工作台、岗位读取 | `app/board.py`、`app/posting.py`、`app/browser.py` |
 | 公开搜索 | `app/public_web.py`、`search/` |
-| 申请资料、开放题 | `app/apply.py`、`app/draft.py` |
+| 申请资料、开放题 | `app/apply.py`、`app/draft.py`、`app/route.py` |
 | Chrome 扩展 | `extension/` |
 | 评测 | `eval/`、`app/evaluate.py`、`app/eval_adapter.py`、`app/benchmark.py` |
 

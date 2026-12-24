@@ -106,9 +106,9 @@
 {% if j.duties %}<article><details><summary>工作内容，{{j.duties|length}} 条</summary><ul class="duties">{% for d in j.duties %}<li translate="no">{{d}}</li>{% endfor %}</ul></details></article>{% endif %}
 <article id="open"><h2>开放题 · {{open_rows|length}}</h2>
 <p>在申请页点「Job Agent 填表助手 → 读出开放题」，题目会出现在这里。你确认过的答案只填给这个岗位。</p>
-{% if writer and writer.local %}<small>由这台 Mac 上的 {{writer.model}} 起草，内容不会发到外面。它容易选错经历、写套话，请多改几句。</small>
-{% elif writer %}<small>起草时会把题目、职位描述、你勾选的经历和写下的原因发给 {{writer.host}}（{{writer.model}}），不发邮件、姓名、联系方式、薪资和签证信息。</small>
-{% else %}<small>还没有接大模型，可以自己写。要接的话，在 .env 里填 WRITER_URL、WRITER_MODEL 和 WRITER_KEY。</small>{% endif %}
+{% if writers.large %}<small>你点「用 {{writers.large.model}} 起草」时，会把题目、职位描述、你勾选的经历和写下的原因发给 {{writers.large.host}}，不发邮件、姓名、联系方式、薪资和签证信息。</small>{% endif %}
+{% if writers.local %}<small>由这台 Mac 上的 {{writers.local.model}} 起草，内容不会发到外面。它容易选错经历、写套话，请多改几句。</small>{% endif %}
+{% if not writers %}<small>还没有接大模型，可以自己写。要接的话，在 .env 里填 WRITER_URL、WRITER_MODEL 和 WRITER_KEY。</small>{% endif %}
 {% for r in open_rows %}{% set here=open_problem and open_at==r.id|string %}
 <details class="openq line" id="open-{{r.id}}" {{'open' if here or (not r.confirmed and loop.length<4)}}><summary>{{'✓' if r.confirmed else '○'}} <span translate="no">{{r.q}}</span></summary>
 {% if here %}<p class="bad" role="alert">{{open_problem}}</p>{% endif %}
@@ -116,7 +116,10 @@
 <form method="post" action="/board/open-save" data-protect-edits>{{board_fields()}}<input type="hidden" name="id" value="{{r.id}}"><button hidden>保存</button>{# Enter saves; only a click on Draft sends anything #}
 <label>你的真实原因或想说的点<textarea name="note" rows="2" maxlength="2000" placeholder="一两句就好，用中文写也可以">{{r.note}}</textarea></label>
 <fieldset><legend>用哪几条经历</legend>{% for s in profile.facts or [] %}<label><input type="checkbox" name="fact" value="{{s}}" {{'checked' if s in r.facts}}> <span translate="no">{{s}}</span></label>{% else %}<small>还没有经历。请先在右上角「设置与资料」的「本人确认的资料」里写几条真实经历，每行一条。</small>{% endfor %}</fieldset>
-{% if writer and not r.blocked %}<button class="{{'outline' if r.body else 'primary'}} write" formaction="/board/open-draft">{{'重新起草' if r.body else '起草'}}</button>{% endif %}
+{% set best=suggest(r.kind, writers) %}
+{% if r.kind and not r.blocked %}<p class="kind">{% if r.kind=='personal' %}这题像是只有你能回答，请自己写。{% elif r.kind=='fact' %}这题问简单事实，用本机模型就行。经历里没写到的，请自己答。{% elif r.kind=='story' %}这题要讲经历，建议用大模型。{% elif r.kind=='motive' %}这题问动机，建议用大模型。请先写一两句真实原因。{% elif r.kind=='opinion' %}这题问看法，建议用大模型。请先写下你的真实想法。{% else %}分不清这是哪类题，由你来选。{% endif %}{% if r.kind in ('story','motive','opinion') and writers.local and not writers.large %} <span>还没接大模型，先由本机起草，请多改几句。</span>{% endif %}</p>{% endif %}
+{% if r.weak and not r.confirmed %}<p class="kind">{% if writers.large %}这份本机草稿标红较多，建议换大模型重写。{% else %}这份本机草稿标红较多，请多改几句。{% endif %}</p>{% endif %}
+{% if not r.blocked %}{% for by in (['large','local'] if best=='large' or r.weak else ['local','large']) if by in writers %}<button name="by" value="{{by}}" class="{{'primary' if loop.first and not r.body and best in ('local','large') else 'outline'}} write" formaction="/board/open-draft">{% if writers|length>1 %}用 {{writers[by].model}} {{'重新起草' if r.body else '起草'}}{% else %}{{'重新起草' if r.body else '起草'}}{% endif %}</button> {% endfor %}{% endif %}
 {% if r.sentences|selectattr('there')|list %}<ol class="claims">{% for s in r.sentences %}{% if s.there %}<li class="{{'doubt' if s.why}}"><span translate="no">{{s.text}}</span>
 {% if s.why %}<small class="bad">{{s.why}}</small><label><input type="checkbox" name="keep" value="{{loop.index0}}" {{'checked' if r.confirmed}}> 属实，保留</label>{% endif %}
 {% for id,fact in s.basis %}<small>依据 {{'你写的原因' if id=='W' else '经历'}}：{{fact}}</small>{% endfor %}</li>{% endif %}{% endfor %}</ol>{% endif %}

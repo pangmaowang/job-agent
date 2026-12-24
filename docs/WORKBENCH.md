@@ -58,13 +58,13 @@ Questions like "Why us?" are handled under **Open questions** on the job page.
 
 1. On the application page, open the extension and click **读出开放题** (Read open questions), tick the ones you want and send them to the workbench. The job has to be in the workbench first. You can also paste a question on the job page.
 2. Write a sentence or two with your real reasons and tick the experience to use. It comes from **Your confirmed experience** in **Settings**. Full sentences that start with "I" are checked more accurately. A question about your motives isn't drafted until you give a reason.
-3. Click **Draft**. After the model writes the answer, a second request checks each sentence. Claims without support, and numbers that aren't in your facts, are marked red. If the check doesn't finish, everything is marked red.
+3. The page says what kind of question it is and which model suits it. With both a local and a large model set up there are two buttons, and the suggested one comes first. Click one to draft. After the model writes the answer, a second request checks each sentence. Claims without support, and numbers that aren't in your facts, are marked red. If the check doesn't finish, everything is marked red.
 4. Edit the draft and click **Confirm for filling in**. Change or delete each red sentence, or tick **True, keep it**. If you edit it later, confirm it again.
 5. Go back to the application page and click **填写这一页** (Fill this page). It fills only answers confirmed for this job, never uses them for another company and never submits.
 
-Drafting is off by default. To turn it on, set `WRITER_URL`, `WRITER_MODEL` and `WRITER_KEY` in `.env` and restart. `WRITER_EXTRA` holds settings that only one provider uses, as JSON. The client is the open-source `openai` library, so changing services means changing only these settings. Without a model, you can still write, confirm and fill in your own answers.
+Drafting is off by default. To turn it on, set `WRITER_URL`, `WRITER_MODEL` and `WRITER_KEY` in `.env` and restart. `WRITER_EXTRA` holds settings that only one provider uses, as JSON. The client is the open-source `openai` library, so changing services means changing only these settings. When `WRITER_URL` is a remote service, the local Qwen from `OMLX_MODEL` stays available as the second writer. Without a model, you can still write, confirm and fill in your own answers.
 
-- **Sent:** the question, the public job description without salary, visa or contact details, the experience you ticked and the reasons you wrote.
+- **Sent, only when you click the large model's button:** the question, the public job description without salary, visa or contact details, the experience you ticked and the reasons you wrote.
 - **Not sent:** email, your name, contact details, salary, visa details and experience you didn't tick. If your reasons or experience contain any of these, it refuses to draft.
 - **Not drafted:** questions about personal details, salary or legal declarations, and jobs whose page, question or description says not to use AI. It finds that rule by its wording and can miss it, so check the company's policy before you apply.
 - A model also does the checking, and it misses things. Read the answer yourself before you fill it in.

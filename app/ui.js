@@ -71,6 +71,7 @@ if (draftForm) {
     if (event.submitter?.matches(".write")) {
       if (form.hasAttribute("aria-busy")) return event.preventDefault();
       form.setAttribute("aria-busy", "true");
+      event.submitter.dataset.label = event.submitter.textContent;
       event.submitter.textContent = "正在起草和核对…";
       form.querySelector("[role=status]").textContent = "一般要半分钟到两分钟，请不要关闭页面。";
     }
@@ -286,11 +287,19 @@ for (const form of document.querySelectorAll('.linkform[action="/board/link"]'))
     again.textContent = "查看已读取的岗位";
   });
 }
+// Come back to the question just worked on, even when a long list starts closed.
+if (/^#open-\d+$/.test(location.hash)) {
+  const row = document.querySelector(location.hash);
+  if (row) {
+    row.open = true;
+    row.scrollIntoView();
+  }
+}
 window.addEventListener("pageshow", (event) => {
   if (event.persisted)
     for (const form of document.querySelectorAll(".openq form[aria-busy]")) {
       form.removeAttribute("aria-busy");
-      form.querySelector(".write").textContent = "重新起草";
+      for (const button of form.querySelectorAll(".write[data-label]")) button.textContent = button.dataset.label;
       form.querySelector("[role=status]").textContent = "";
     }
   if (event.persisted)

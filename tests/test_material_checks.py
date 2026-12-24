@@ -9,7 +9,7 @@ from unittest.mock import patch
 from test_agents import extraction, fixture, lesson, model, plan
 from test_flow import ACCOUNT
 
-from app import assistant, draft, eval_adapter, generation, posting, store
+from app import assistant, draft, eval_adapter, generation, posting, route, store
 from app import model as local_model
 from app.generation import coaching_issue, writing_issue
 
@@ -68,7 +68,7 @@ class MaterialChecks(unittest.TestCase):
 
     def test_fixed_prompts_are_in_english(self):
         prompts = [
-            generation.WRITE, generation.COACH, draft.WRITE, draft.CHECK, posting.RULES, posting.KEEP,
+            generation.WRITE, generation.COACH, draft.WRITE, draft.CHECK, posting.RULES, posting.KEEP, route.RULES,
             local_model.SCHEMA, json.dumps(assistant.TOOLS, ensure_ascii=False), assistant.SEEN,
             assistant.rules(True), assistant.rules(False),
         ]  # fmt: skip

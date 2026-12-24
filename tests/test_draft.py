@@ -121,6 +121,94 @@ class DraftTests(unittest.TestCase):
             self.send({"q": q})
         return self.post("open-draft", id=self.rows()[0]["id"], **{"note": WHY, "fact": FACTS[0], **data})
 
+    def tagged(self, kind, q="Why Acme?"):
+        self.send({"q": q})
+        with closing(store.db(self.path)) as c, c:
+            c.execute("update open_questions set kind=?", (kind,))
+        return self.client.get(f"/?view=board&target={self.lead}").text
+
+    def two_writers(self):
+        """The fake server stands in for the local model; the large one is an address nobody answers."""
+        env = {
+            "OMLX_URL": self.env["WRITER_URL"], "OMLX_MODEL": "small", "OMLX_KEY": "",
+            "WRITER_URL": "https://large.example/v1", "WRITER_MODEL": "big",
+        }  # fmt: skip
+        p = patch.dict("os.environ", env)
+        p.start()
+        self.addCleanup(p.stop)
+
+    def test_kind_decides_the_first_button(self):
+        self.two_writers()
+        page = self.tagged("story")
+        self.assertIn("建议用大模型", page)
+        self.assertLess(page.index("用 big 起草</button>"), page.index("用 small 起草</button>"))
+        page = self.tagged("fact")
+        self.assertLess(page.index("用 small 起草</button>"), page.index("用 big 起草</button>"))
+        page = self.tagged("personal")
+        self.assertIn("只有你能回答", page)
+        self.assertNotIn('class="primary write"', page)
+
+    def test_only_a_named_writer_is_used(self):
+        self.two_writers()
+        with patch("app.draft.connect", side_effect=AssertionError("nothing may be sent")):
+            self.assertIn("open=off", self.ask().headers["location"])
+            self.assertIn("open=off", self.ask(by="other").headers["location"])
+        Fake.replies = [wrote(GOOD), checked("")]
+        self.assertIn("#open-", self.ask(by="local").headers["location"])
+        self.assertEqual({x[2]["model"] for x in Fake.seen}, {"small"})
+        self.assertEqual({x[1] for x in Fake.seen}, {"Bearer none"})  # the large model's key stays out
+        self.assertEqual(self.rows()[0]["model"], "small")
+        used = []
+
+        def stop(url, key, by):
+            used.append((url, key, by))
+            raise draft.Failed("down")
+
+        with patch("app.draft.connect", side_effect=stop):
+            self.ask(by="large")
+        self.assertEqual(used, [("https://large.example/v1", "k-123", "large")])
+
+    def test_local_model_that_never_stops_gets_one_more_try(self):
+        Fake.replies = [say("{", finish="length"), wrote(GOOD), checked("")]
+        self.assertIn("#open-", self.ask().headers["location"])
+        self.assertEqual({x[2]["max_tokens"] for x in Fake.seen}, {draft.SHORT})
+        self.assertEqual(self.rows()[0]["body"], GOOD["text"])
+        Fake.replies = [say("{", finish="length")] * 2
+        self.assertIn("open=length", self.ask().headers["location"])
+
+    def test_local_writer_must_be_on_this_machine(self):
+        self.two_writers()
+        with patch.dict("os.environ", {"OMLX_URL": "https://elsewhere.example/v1"}):
+            self.assertIn("open=address", self.ask(by="local").headers["location"])
+
+    def test_private_question_stays_even_when_the_kind_says_otherwise(self):
+        self.two_writers()
+        for q in ("Will you need visa sponsorship?", "What is the first line of your address?"):
+            self.send({"q": q})
+        with closing(store.db(self.path)) as c, c:
+            c.execute("update open_questions set kind='story'")
+        with patch("app.draft.connect", side_effect=AssertionError("nothing may be sent")):
+            for row in self.rows():
+                out = self.post("open-draft", id=row["id"], note=WHY, fact=FACTS[0], by="large")
+                self.assertIn("open=personal", out.headers["location"])
+
+    def test_weak_local_draft_points_to_the_large_model(self):
+        self.two_writers()
+        Fake.replies = [wrote(GOOD, MADE_UP), checked("", "cried with joy")]
+        self.ask(by="local")
+        self.assertTrue(self.rows()[0]["weak"])
+        page = self.client.get(f"/?view=board&target={self.lead}").text
+        self.assertIn("建议换大模型重写", page)
+        self.assertLess(page.index("用 big 重新起草"), page.index("用 small 重新起草"))
+
+    def test_old_table_gets_the_new_column(self):
+        with closing(store.db(self.path)) as c, c:
+            c.execute("ALTER TABLE open_questions DROP COLUMN kind")
+            draft.setup(c)
+            draft.setup(c)
+            draft.add(c, "me", self.lead, [{"q": "Why Acme?"}])
+        self.assertEqual(self.rows()[0]["kind"], "")
+
     def test_draft_edit_confirm_fill(self):
         self.assertEqual(self.send({"q": "Why Acme? *", "max": 500}).json(), {"saved": 1, "forbids": ""})
         Fake.replies = [wrote(GOOD, MADE_UP), checked("", "cried with joy")]
@@ -241,8 +329,8 @@ class DraftTests(unittest.TestCase):
         self.assertIn("内容不会发到外面", see())
         self.assertNotIn("除了你点", see())
         with patch.dict("os.environ", {"WRITER_URL": "https://api.example.com"}):
-            self.assertIn("发给 api.example.com（m）", see())
-            self.assertIn("除了你点「起草」时发给 api.example.com 的内容", see())
+            self.assertIn("职位描述、你勾选的经历和写下的原因发给 api.example.com，", see())
+            self.assertIn("除了你点「用 m 起草」时发给 api.example.com 的内容", see())
 
     def test_a_company_that_forbids_ai(self):
         self.send(
@@ -308,7 +396,7 @@ class DraftTests(unittest.TestCase):
             self.assertIn("open=" + code, got.headers["location"], status)
             page = self.client.get(got.headers["location"]).text
             self.assertNotIn("secret provider text", page)
-        Fake.replies = [say("", 200, "length")]
+        Fake.replies = [say("", 200, "length")] * 2
         self.assertIn("open=length", self.ask().headers["location"])
         Fake.replies = [say("   "), wrote(GOOD), checked("")]  # an empty answer is asked for once more
         self.ask()

@@ -27,6 +27,7 @@ from . import (
     memory,
     posting,
     public_web,
+    route,
 )
 from .decision import DANGER, LABELS, TASKS
 from .knowledge import PRIVATE, SENSITIVE
@@ -357,7 +358,8 @@ def home(request: Request, i: int = 0, view: str = "all", target: str = ""):
             "open_rows": draft.listing(c, ACCOUNT, target) if selected else [],
             "open_problem": draft.PROBLEMS.get(request.query_params.get("open")),
             "open_at": request.query_params.get("at"),
-            "writer": draft.writer(),
+            "writers": draft.writers(),
+            "suggest": route.suggest,
             "unread": posting.PROBLEMS.get(request.query_params.get("unread")),
             "originals": c.execute(
                 "select id,created from versions where account=? and kind='original' order by id desc",
@@ -453,6 +455,25 @@ async def board_action(op: str, request: Request):
     return RedirectResponse("/?view=board" + ("&target=" + target if target else ""), 303)
 
 
+def name_kinds(target, wait=0):
+    """Have the local model name the kind of new open questions. A server that is off leaves them unnamed."""
+    if MODE != "local":
+        return
+
+    def run():
+        model = Qwen()
+        try:
+            route.tag(lambda: closing(db(PATH)), model, ACCOUNT, target)
+        except httpx.HTTPError:
+            pass
+        finally:
+            model.client.close()
+
+    worker = threading.Thread(target=run, daemon=True)
+    worker.start()
+    worker.join(wait)  # the model may be busy with mail; the page does not wait for that
+
+
 def open_question(op, f):
     """The database is not held while the other side writes."""
     target = f.get("target", "")
@@ -463,6 +484,7 @@ def open_question(op, f):
         if op == "add":
             with c:
                 draft.add(c, ACCOUNT, target, [{"q": f.get("q", "")}])
+            name_kinds(target, wait=4)
             return target + "#open"
         with c:
             row = draft.save(c, ACCOUNT, target, f)
@@ -473,7 +495,10 @@ def open_question(op, f):
                     c.execute("delete from open_questions where id=?", (row["id"],))
                 return target + "#open"
             if op == "draft":
-                result = draft.write(draft.prepare(c, job, row))
+                found = draft.writers()
+                # With two writers the user names one by the button they click. Nothing is sent on a guess.
+                by = f.get("by") or (next(iter(found)) if len(found) == 1 else "")
+                result = draft.write(draft.prepare(c, job, row), by)
                 with c:
                     draft.drafted(c, draft.find(c, ACCOUNT, target, row["id"]), result)
             elif op == "confirm":
@@ -524,9 +549,13 @@ async def extension_questions(request: Request):
         if not job:
             raise ValueError("这个岗位不在工作台里。请先在工作台粘贴它的链接")
         notice = draft.forbids(data.get("ai") or [])
+        target.append(job["id"])
         return {"saved": draft.add(c, ACCOUNT, job["id"], data.get("items"), notice), "forbids": notice}
 
-    return await received(request, keep)
+    target = []
+    out = await received(request, keep)
+    name_kinds(*target)
+    return out
 
 
 @app.get("/extension/pack")

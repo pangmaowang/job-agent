@@ -1,8 +1,8 @@
 """Answers to a form's open questions. A larger model may draft one; the user decides every word.
 
 Off until WRITER_URL and WRITER_MODEL are set. Any service with the common chat format works.
-What leaves this Mac: the question, the public posting, the facts the user ticked and the reason
-they typed. A draft is never filled into a page; only text the user confirmed is, and only for
+What leaves this Mac when the user picks a remote model: the question, the public posting, the facts
+they ticked and the reason they typed. A draft is never filled into a page; only text the user confirmed is, and only for
 the job it was written for.
 """
 
@@ -19,6 +19,7 @@ from .store import dump, get
 
 LIMIT = 30  # questions per job
 JD = 6000  # characters of posting
+SHORT = 1500  # most tokens the local model may write in one go
 LOCAL = ("127.0.0.1", "::1", "localhost")
 BUSY = threading.Lock()
 PROBLEMS = {
@@ -46,7 +47,7 @@ PROBLEMS = {
 PERSONAL = re.compile(
     r"\b(?:visa|sponsor\w*|immigra\w*|citizen\w*|work authori[sz]ation|authori[sz]ed to work|salary|compensation|pay expectations?"
     r"|gender|sex|sexual|pronouns?|rac(?:e(?! conditions?\b)|ial)|ethnic\w*|hispanic|veteran|disabilit\w*|religio\w*|date of birth|age"
-    r"|marital|pregnan\w*|criminal|convict\w*|felony|signature|social security|passport)\b|签证|国籍|薪资|薪酬|性别|种族|犯罪",
+    r"|(?:home|street|mailing|postal) address|line of (?:your|the) address|zip code|post(?:al ?)?code|marital|pregnan\w*|criminal|convict\w*|felony|signature|social security|passport)\b|签证|国籍|薪资|薪酬|性别|种族|犯罪",
     re.IGNORECASE,
 )
 MOTIVE = re.compile(
@@ -103,22 +104,52 @@ def setup(c):
     c.execute(
         """CREATE TABLE IF NOT EXISTS open_questions(
         id INTEGER PRIMARY KEY, account TEXT NOT NULL, target TEXT NOT NULL, word TEXT NOT NULL,
-        q TEXT NOT NULL, data TEXT NOT NULL, confirmed INTEGER NOT NULL DEFAULT 0, UNIQUE(account,target,word))"""
+        q TEXT NOT NULL, data TEXT NOT NULL, confirmed INTEGER NOT NULL DEFAULT 0,
+        kind TEXT NOT NULL DEFAULT '', UNIQUE(account,target,word))"""
     )
+    if "kind" not in [r["name"] for r in c.execute("PRAGMA table_info(open_questions)")]:
+        c.execute("ALTER TABLE open_questions ADD COLUMN kind TEXT NOT NULL DEFAULT ''")
 
 
-def writer():
-    """Where drafts would be written, for the page to show. None when off."""
+def writers():
+    """Who can draft, for the page to show: "large", "local", both or neither. Empty when off.
+
+    A remote WRITER_URL is the large model, and the local one that reads the mail stands beside it.
+    """
     url, model = (os.getenv(k, "").strip() for k in ("WRITER_URL", "WRITER_MODEL"))
+    if not url or not model:
+        return {}
     host = urlsplit(url).hostname or url
-    return {"host": host, "model": model, "local": host in LOCAL} if url and model else None
+    if host in LOCAL:
+        return {"local": {"host": host, "model": model, "local": True}}
+    out = {"large": {"host": host, "model": model, "local": False}}
+    if mine := os.getenv("OMLX_MODEL", "").strip():
+        out["local"] = {"host": urlsplit(own_url()).hostname, "model": mine, "local": True}
+    return out
 
 
-def connect():
-    """An open-source client for the common chat format, or Failed when the settings do not allow it."""
-    if not writer():
+def own_url():
+    return os.getenv("OMLX_URL", "").strip() or "http://127.0.0.1:8000/v1"
+
+
+def settings(by):
+    """(address, key, options of each request) for one of writers()."""
+    found = writers()
+    if by not in found:
         raise Failed("off")
-    url, key = os.environ["WRITER_URL"].strip(), os.getenv("WRITER_KEY", "").strip()
+    if by == "local" and "large" in found:  # WRITER_* describes the large one
+        quiet = {"chat_template_kwargs": {"enable_thinking": False}}
+        place = own_url(), os.getenv("OMLX_KEY", "").strip()
+    else:
+        quiet = extra()
+        place = os.environ["WRITER_URL"].strip(), os.getenv("WRITER_KEY", "").strip()
+    # A large model may think first, and that counts. The local one sometimes never stops writing.
+    most = SHORT if by == "local" else 8000
+    return *place, {"model": found[by]["model"], "max_tokens": most, "extra_body": quiet}
+
+
+def connect(url, key, by):
+    """An open-source client for the common chat format, or Failed when the settings do not allow it."""
     u = urlsplit(url)
     local = u.hostname in LOCAL
     if (
@@ -128,6 +159,8 @@ def connect():
         or u.fragment
         or u.scheme != "https"
         and not (local and u.scheme == "http")
+        or by == "local"
+        and not local
     ):
         raise Failed("address")
     if not key and not local:
@@ -148,18 +181,15 @@ def extra():
     return more
 
 
-def ask(client, prompt, data, read, usage):
+def ask(client, how, prompt, data, read, usage):
     """One JSON answer that `read` accepts. Asks once more when the first is empty or broken."""
     import openai
 
-    more = extra()
-    for _ in range(2):
+    for last in (False, True):
         try:
             reply = client.chat.completions.create(
-                model=os.environ["WRITER_MODEL"].strip(),
-                max_tokens=8000,  # includes the thinking of models that think first
                 response_format={"type": "json_object"},
-                extra_body=more,
+                **how,
                 messages=[{"role": "system", "content": prompt}, {"role": "user", "content": data}],
             )
         except (openai.AuthenticationError, openai.PermissionDeniedError) as exc:
@@ -177,6 +207,8 @@ def ask(client, prompt, data, read, usage):
             usage[1] += reply.usage.completion_tokens or 0
         choice = reply.choices[0] if reply.choices else None
         if choice and choice.finish_reason == "length":
+            if how["max_tokens"] == SHORT and not last:
+                continue  # free to try again
             raise Failed("length")
         if choice and choice.finish_reason == "content_filter":
             raise Failed("refused")
@@ -298,19 +330,19 @@ def prepare(c, job, row):
     }
 
 
-def write(data):
+def write(data, by):
     """Draft, then check in a separate request that sees only the sentences and the sources."""
+    url, key, how = settings(by)
     if not BUSY.acquire(blocking=False):
         raise Failed("busy")
     try:
-        client, usage, sources = connect(), [0, 0], data["SOURCES"]
+        client, usage, sources = connect(url, key, by), [0, 0], data["SOURCES"]
         with client:
-            sentences = ask(client, WRITE, dump(data), read_draft, usage)
+            sentences = ask(client, how, WRITE, dump(data), read_draft, usage)
             texts = [{"n": n, "text": s["text"]} for n, s in enumerate(sentences, 1)]
             try:
-                found = ask(
-                    client, CHECK, dump({"SENTENCES": texts, "SOURCES": sources}), read_checks(len(texts)), usage
-                )
+                pair = dump({"SENTENCES": texts, "SOURCES": sources})
+                found = ask(client, how, CHECK, pair, read_checks(len(texts)), usage)
             except Failed:
                 found = None  # not checked is not the same as fine
         for n, s in enumerate(sentences):
@@ -321,7 +353,7 @@ def write(data):
             "sentences": sentences,
             "body": ("" if chinese else " ").join(s["text"] for s in sentences),
             "usage": usage,
-            **writer(),
+            **writers()[by],
         }
     finally:
         BUSY.release()
@@ -332,9 +364,12 @@ EMPTY = {"max": 0, "blocked": "", "note": "", "facts": [], "sentences": [], "bod
 
 def load(r):
     row = {**EMPTY, **json.loads(r["data"]), "id": r["id"], "q": r["q"], "confirmed": bool(r["confirmed"])}
+    row["kind"] = r["kind"]
     body = " ".join(row["body"].split())
     for s in row["sentences"]:
         s["there"] = s["text"] in body  # gone once the user changed or removed it
+    red = sum(bool(s["why"] and s["there"]) for s in row["sentences"])
+    row["weak"] = bool(row.get("local")) and (red > 1 or red * 3 >= len(row["sentences"]) > 0)
     return row
 
 
@@ -355,7 +390,7 @@ def find(c, account, target, ident):
 
 
 def store(c, row, confirmed=False):
-    data = {k: row[k] for k in (*EMPTY, "host", "model") if k in row}
+    data = {k: row[k] for k in (*EMPTY, "host", "model", "local") if k in row}
     c.execute("update open_questions set data=?,confirmed=? where id=?", (dump(data), confirmed, row["id"]))
 
 
