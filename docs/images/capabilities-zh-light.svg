@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 540" width="980" height="540" role="img" aria-label="智能体的能力和下面各层" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Noto Sans SC',sans-serif">
+<rect width="980" height="540" rx="14" fill="#ffffff"/>
+<rect x="4" y="8" width="972" height="122" rx="14" fill="#f6f7f8"/><text x="20" y="32" font-size="15" font-weight="650" fill="#14171a">能做什么</text>
+<rect x="20.0" y="43" width="145.0" height="76" rx="11" fill="#ffe88f" stroke="#e0b400" stroke-width="1.5"/>
+<text x="32.0" y="61" font-size="9.5" font-weight="700" letter-spacing=".4" fill="#59616b">QWEN 9B</text>
+<text x="32.0" y="84" font-size="16.5" font-weight="650" fill="#14171a">读邮件</text><text x="32.0" y="104" font-size="12.5" fill="#59616b">分类并引用原句</text>
+<rect x="179.0" y="43" width="145.0" height="76" rx="11" fill="#ffe88f" stroke="#e0b400" stroke-width="1.5"/>
+<text x="191.0" y="61" font-size="9.5" font-weight="700" letter-spacing=".4" fill="#59616b">QWEN 9B</text>
+<text x="191.0" y="84" font-size="16.5" font-weight="650" fill="#14171a">记投递</text><text x="191.0" y="104" font-size="12.5" fill="#59616b">岗位和面试</text>
+<rect x="338.0" y="43" width="145.0" height="76" rx="11" fill="#ffe88f" stroke="#e0b400" stroke-width="1.5"/>
+<text x="350.0" y="61" font-size="9.5" font-weight="700" letter-spacing=".4" fill="#59616b">QWEN 9B</text>
+<text x="350.0" y="84" font-size="16.5" font-weight="650" fill="#14171a">回答提问</text><text x="350.0" y="104" font-size="12.5" fill="#59616b">4 个只读查询</text>
+<rect x="497.0" y="43" width="145.0" height="76" rx="11" fill="#ffe88f" stroke="#e0b400" stroke-width="1.5"/>
+<text x="509.0" y="61" font-size="9.5" font-weight="700" letter-spacing=".4" fill="#59616b">QWEN 9B</text>
+<text x="509.0" y="84" font-size="16.5" font-weight="650" fill="#14171a">备材料</text><text x="509.0" y="104" font-size="12.5" fill="#59616b">回复、简历、练习</text>
+<rect x="656.0" y="43" width="145.0" height="76" rx="11" fill="#dfe6ff" stroke="#7a90e8" stroke-width="1.5"/>
+<text x="668.0" y="61" font-size="9.5" font-weight="700" letter-spacing=".4" fill="#59616b">起草模型</text>
+<text x="668.0" y="84" font-size="16.5" font-weight="650" fill="#14171a">起草答案</text><text x="668.0" y="104" font-size="12.5" fill="#59616b">申请表开放题</text>
+<rect x="815.0" y="43" width="145.0" height="76" rx="11" fill="#ffffff" stroke="#c9ced4" stroke-width="1.5"/>
+<text x="827.0" y="61" font-size="9.5" font-weight="700" letter-spacing=".4" fill="#59616b">代码</text>
+<text x="827.0" y="84" font-size="16.5" font-weight="650" fill="#14171a">填申请表</text><text x="827.0" y="104" font-size="12.5" fill="#59616b">停在提交之前</text>
+<rect x="4" y="142" width="972" height="122" rx="14" fill="#f6f7f8"/><text x="20" y="166" font-size="15" font-weight="650" fill="#14171a">谁来做</text>
+<rect x="20.0" y="177" width="304.0" height="76" rx="11" fill="#ffe88f" stroke="#e0b400" stroke-width="1.5"/>
+<text x="32.0" y="195" font-size="9.5" font-weight="700" letter-spacing=".4" fill="#59616b">QWEN 9B</text>
+<text x="32.0" y="218" font-size="16.5" font-weight="650" fill="#14171a">阅读和挑选</text><text x="32.0" y="238" font-size="12.5" fill="#59616b">给邮件分类，挑选经历，回答提问</text>
+<rect x="338.0" y="177" width="304.0" height="76" rx="11" fill="#dfe6ff" stroke="#7a90e8" stroke-width="1.5"/>
+<text x="350.0" y="195" font-size="9.5" font-weight="700" letter-spacing=".4" fill="#59616b">起草模型</text>
+<text x="350.0" y="218" font-size="16.5" font-weight="650" fill="#14171a">写开放题</text><text x="350.0" y="238" font-size="12.5" fill="#59616b">你选的大模型或本地模型</text>
+<rect x="656.0" y="177" width="304.0" height="76" rx="11" fill="#ffffff" stroke="#c9ced4" stroke-width="1.5"/>
+<text x="668.0" y="195" font-size="9.5" font-weight="700" letter-spacing=".4" fill="#59616b">代码</text>
+<text x="668.0" y="218" font-size="16.5" font-weight="650" fill="#14171a">其余全部</text><text x="668.0" y="238" font-size="12.5" fill="#59616b">日期、匹配、状态，以及每一次写入</text>
+<rect x="4" y="276" width="972" height="122" rx="14" fill="#f6f7f8"/><text x="20" y="300" font-size="15" font-weight="650" fill="#14171a">能用什么</text>
+<rect x="20.0" y="311" width="304.0" height="76" rx="11" fill="#ffffff" stroke="#c9ced4" stroke-width="1.5"/>
+<text x="32.0" y="344" font-size="16.5" font-weight="650" fill="#14171a">工具</text><text x="32.0" y="364" font-size="12.5" fill="#59616b">Gmail 只读、岗位网页、公开搜索、Chrome</text>
+<rect x="338.0" y="311" width="304.0" height="76" rx="11" fill="#ffffff" stroke="#c9ced4" stroke-width="1.5"/>
+<text x="350.0" y="344" font-size="16.5" font-weight="650" fill="#14171a">记忆</text><text x="350.0" y="364" font-size="12.5" fill="#59616b">发件人归属、判断提示、回复偏好</text>
+<rect x="656.0" y="311" width="304.0" height="76" rx="11" fill="#ffffff" stroke="#c9ced4" stroke-width="1.5"/>
+<text x="668.0" y="344" font-size="16.5" font-weight="650" fill="#14171a">数据</text><text x="668.0" y="364" font-size="12.5" fill="#59616b">邮件、投递、确认过的经历、简历</text>
+<rect x="4" y="410" width="972" height="122" rx="14" fill="#f6f7f8"/><text x="20" y="434" font-size="15" font-weight="650" fill="#14171a">靠什么管住</text>
+<rect x="20.0" y="445" width="224.5" height="76" rx="11" fill="#ffffff" stroke="#c9ced4" stroke-width="1.5"/>
+<text x="32.0" y="463" font-size="9.5" font-weight="700" letter-spacing=".4" fill="#59616b">代码</text>
+<text x="32.0" y="486" font-size="16.5" font-weight="650" fill="#14171a">原句必须对得上</text><text x="32.0" y="506" font-size="12.5" fill="#59616b">代码要在邮件里找得到</text>
+<rect x="258.5" y="445" width="224.5" height="76" rx="11" fill="#ffffff" stroke="#c9ced4" stroke-width="1.5"/>
+<text x="270.5" y="463" font-size="9.5" font-weight="700" letter-spacing=".4" fill="#59616b">代码</text>
+<text x="270.5" y="486" font-size="16.5" font-weight="650" fill="#14171a">邮件只当数据</text><text x="270.5" y="506" font-size="12.5" fill="#59616b">里面的指令一律不执行</text>
+<rect x="497.0" y="445" width="224.5" height="76" rx="11" fill="#ffffff" stroke="#c9ced4" stroke-width="1.5"/>
+<text x="509.0" y="463" font-size="9.5" font-weight="700" letter-spacing=".4" fill="#59616b">代码</text>
+<text x="509.0" y="486" font-size="16.5" font-weight="650" fill="#14171a">不发送，不提交</text><text x="509.0" y="506" font-size="12.5" fill="#59616b">程序里没有这一步</text>
+<rect x="735.5" y="445" width="224.5" height="76" rx="11" fill="#d9f2e3" stroke="#5bb585" stroke-width="1.5"/>
+<text x="747.5" y="463" font-size="9.5" font-weight="700" letter-spacing=".4" fill="#59616b">你</text>
+<text x="747.5" y="486" font-size="16.5" font-weight="650" fill="#14171a">你来确认</text><text x="747.5" y="506" font-size="12.5" fill="#59616b">拿不准的邮件、草稿、答案</text>
+</svg>

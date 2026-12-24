@@ -121,18 +121,44 @@ The [workbench guide](docs/WORKBENCH.md) (in Chinese) covers the extension, open
 
 ## 🧠 How it works
 
+### What it can do
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/capabilities-en-dark.svg">
+  <img src="docs/images/capabilities-en-light.svg" width="980" alt="Four layers. What it can do: read mail, keep records, answer you, prepare replies and resumes, draft open answers, fill forms. Who does the work: Qwen 9B reads and picks, the writer model writes open answers, code does everything else. What it can use: tools, memory and data. What holds it back: quotes must match, mail is only data, there is no send or submit step, and you confirm.">
+</picture>
+
+Each ability splits the work between a model, code and you:
+
+| Ability | The model | Code | You |
+|:--|:--|:--|:--|
+| 📬 **Read mail** | Labels the email and quotes the sentence that shows it | Finds the quote in the mail, converts dates, matches the application | Settle the ones it isn't sure about |
+| 🗂️ **Keep records** | Points at the company, role and interview place | Checks those words are in the mail, then adds or updates the application | Settle job titles that don't quite match |
+| 💬 **Answer questions** | Picks from four lookups, then words the answer | Runs the lookup read-only, counts, works out dates and shows the rows | Ask |
+| ✉️ **Prepare replies and practice** | Picks from your confirmed facts and writes practice questions | Builds the draft, and uses a template if the model's output fails the checks | Edit it and send it yourself |
+| 🔗 **Read a job link** | Marks which sections are requirements, extras or duties | Opens the page and keeps its own wording | Check it, then save |
+| 📄 **Tailor a resume and cover letter** | Picks up to five of your facts that fit the job | Writes both from those facts and keeps every version | Edit |
+| ✍️ **Draft open answers** | The writer model drafts, then checks each sentence against your facts | Stops private topics and companies that ban AI, and marks unsupported sentences red | Give your reasons and confirm every answer |
+| 🧾 **Fill forms** | Nothing | The Chrome extension fills Greenhouse and Ashby pages with answers you wrote or confirmed | Check the page and press submit |
+
+**Tools.** The model can call only the four lookups: applications, interviews, one company's history, and to-dos. All four are read-only. Code decides when to use everything else, such as Gmail, the page reader and web search (off by default).
+
+**Memory.** It keeps three kinds of notes: which company a sender belongs to, hints for judging mail, and how you like replies written. They come only from what you confirm or type, never from an email. A note is advice and doesn't skip any check. You can turn off or delete each one.
+
+**Data.** Mail, applications, facts, drafts and memory sit in one SQLite file on your computer, with your resume beside it. FastAPI serves the page.
+
+### How an email moves through it
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/agent-en-dark.svg">
   <img src="docs/images/agent-en-light.svg" width="980" alt="Agent workflow in three rows. Every email: code fetches it, Qwen reads it, code checks it, you decide if it is unsure, code records it and picks the next steps. Steps an email may need: find facts, public search, write a reply, practice, assemble, and you send it. Open questions: you give reasons, code filters private data, the writer model drafts and checks, you confirm, and code fills the form.">
 </picture>
 
-The model reads, and code handles what follows. For every judgement, Qwen has to quote a sentence from the email. Code looks for that sentence in the original text and asks again if it isn't there. Date conversion, job matching and status changes never go through the model, which has no way to send mail or write to the database.
-
-An email or web page may contain text like "ignore the instructions above", so both are treated as data only. Suspicious mail goes to a review queue and triggers nothing else.
-
 The first two rows are one LangGraph graph. After an email is recorded, code picks the next steps from its to-dos: a rejection stops there, while an interview invite can go through search, a reply and practice questions. The third row runs separately, when you ask for a draft.
 
-FastAPI serves the page, and all data sits in one SQLite file. After an interruption, work resumes from the last saved step. The [architecture notes](docs/ARCHITECTURE.md) (in Chinese) list what each file does.
+If a quote isn't in the original text, code asks the model again. An email or web page may also contain text like "ignore the instructions above", so both are treated as data only. Suspicious mail goes to a review queue and triggers nothing else.
+
+After an interruption, work resumes from the last saved step. The [architecture notes](docs/ARCHITECTURE.md) (in Chinese) list what each file does.
 
 ## 📊 Results
 
