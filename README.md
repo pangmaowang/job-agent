@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/images/logo.svg" width="112" alt="Job Agent logo">
+
 # Job Agent
 
 **A job-search assistant that runs on your own Mac.**<br>
@@ -8,14 +10,14 @@ You decide what gets sent.
 
 English · [中文](README.zh-CN.md)
 
-[Demo](#try-the-demo) · [Setup](#use-it-with-your-own-mailbox) · [How it works](#how-it-works) · [Results](#results) · [Privacy](#what-leaves-your-computer)
+[Demo](#-try-the-demo) · [Setup](#-use-it-with-your-own-mailbox) · [How it works](#-how-it-works) · [Results](#-results) · [Privacy](#-what-leaves-your-computer)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.png">
-  <img src="docs/images/dashboard-light.png" width="840" alt="Dashboard: 8 applications, 5 with a reply, a chart of applications per day and a card for the next interview">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-en-dark.png">
+  <img src="docs/images/dashboard-en-light.png" width="840" alt="Dashboard with synthetic data: 8 applications, 5 replies, a chart of applications per day and a card for the next interview">
 </picture>
 
-<sub>All screenshots use made-up data. The interface is in Chinese; it reads email in English and Chinese.</sub>
+<sub>Synthetic data: the companies, jobs and emails in this screenshot are made up.</sub>
 
 </div>
 
@@ -23,14 +25,14 @@ I use frontier models to automate everyday work. They do it well, but they burn 
 
 I started with my job search. It fills one inbox with receipts, rejections and interview invites, and leaves me to remember where I applied, when I interview and who never wrote back. The mail is private, it keeps coming, and most of the work is reading and record keeping.
 
-So far, a 9B model handles the reading well: it got every field right on 56 of 60 real emails it wasn't tuned on. It still writes much worse than a frontier model. The [results](#results) cover both.
+So far, a 9B model handles the reading well: it got every field right on 56 of 60 real emails it wasn't tuned on. It still writes much worse than a frontier model. The [results](#-results) cover both.
 
-## What it does
+## ✨ What it does
 
-- **Tracks applications from email.** It records each application, interview and to-do, and links every record to the email it came from.
-- **Answers questions.** Ask where you applied or when your next interview is, and get a table back.
-- **Drafts the writing.** Replies, resumes, cover letters and open questions, drawn from experience you wrote down and checked sentence by sentence.
-- **Fills in application forms.** A Chrome extension fills Greenhouse and Ashby forms, then stops before the submit button.
+- 📬 **Tracks applications from email.** It records each application, interview and to-do, and links every record to the email it came from.
+- 💬 **Answers questions.** Ask where you applied or when your next interview is, and get a table back.
+- ✍️ **Drafts the writing.** Replies, resumes, cover letters and open questions, drawn from experience you wrote down and checked sentence by sentence.
+- 🧩 **Fills in application forms.** A Chrome extension fills Greenhouse and Ashby forms, then stops before the submit button.
 
 It reads Gmail with read-only access. It never sends email, submits an application or touches your calendar.
 
@@ -39,7 +41,11 @@ It reads Gmail with read-only access. It never sends email, submits an applicati
   <img src="docs/images/ask-en-light.png" width="840" alt="The question 'Which interviews do I have, when and where?' answered with a list of 4 interviews and a table linking to the original emails">
 </picture>
 
-## Try the demo
+<sub>Synthetic data again. The local model wrote the answer, and code filled in the table.</sub>
+
+It reads email in English and Chinese. The interface is in Chinese, and the button at the top right switches the home page, dashboard and questions to English. The workbench, settings and email details are still in Chinese.
+
+## 🚀 Try the demo
 
 You need Python 3.11+, SQLite 3.38+ and make.
 
@@ -48,11 +54,11 @@ make install
 make demo
 ```
 
-Open <http://127.0.0.1:8765/>. The demo has 4 made-up emails and needs neither a model nor a mailbox.
+Open <http://127.0.0.1:8765/>. The demo runs on 4 synthetic emails, all made up, and needs neither a model nor a mailbox.
 
 `make install` also downloads a headless Chromium (about 210 MB), used to read job pages that load through scripts.
 
-## Use it with your own mailbox
+## 🔧 Use it with your own mailbox
 
 ### 1. Set up the model
 
@@ -94,7 +100,7 @@ set -a; . ./.env; set +a
 make local
 ```
 
-Turn on syncing on the settings page (设置与资料). The first sync reads the last 30 days. After that it checks every 15 minutes.
+Turn on syncing on the Settings page (设置与资料). The first sync reads the last 30 days. After that it checks every 15 minutes.
 
 | Command | What it does |
 |---|---|
@@ -102,11 +108,11 @@ Turn on syncing on the settings page (设置与资料). The first sync reads the
 | `make up` | Starts both, through your own `~/llm/serve` script that accepts `start`, `stop` and `status` |
 | `make rules` | Runs without a model. Regex rules read the mail, much less accurately |
 
-## Daily use
+## 📅 Daily use
 
 1. **Write down your experience once.** On the settings page, list things you have really done, one full sentence per line. Drafts draw on these, and anything missing is left blank.
-2. **Check the home page (求职简报).** It shows new mail, to-dos and the next interview, with a box for questions.
-3. **Paste a job link into the workbench (申请工作台).** It pulls out the requirements and pay, then drafts a resume and cover letter.
+2. **Check the home page.** It shows new mail, to-dos and the next interview, with a box for questions.
+3. **Paste a job link into the workbench.** It pulls out the requirements and pay, then drafts a resume and cover letter.
 4. **Open the application form.** Load `extension/` in Chrome, let it fill the form, check it, and submit it yourself.
 
 > [!WARNING]
@@ -114,7 +120,7 @@ Turn on syncing on the settings page (设置与资料). The first sync reads the
 
 The [workbench guide](docs/WORKBENCH.md) (in Chinese) covers the extension, open questions and public search.
 
-## How it works
+## 🧠 How it works
 
 ```mermaid
 flowchart TB
@@ -141,7 +147,7 @@ An email or web page may contain text like "ignore the instructions above", so b
 
 LangGraph runs the steps, FastAPI serves the page, and all data sits in one SQLite file. After an interruption, work resumes from the last saved step. The [architecture notes](docs/ARCHITECTURE.md) (in Chinese) list what each file does.
 
-## Results
+## 📊 Results
 
 ### Reading email
 
@@ -154,10 +160,10 @@ An email passes only if everything is right: the label, the matched job, the int
 
 | Set | What is in it | Rules only | Qwen 9B |
 |---|---|---:|---:|
-| Synthetic | 20 invented cases: reschedules, daylight saving time, several jobs at one company, prompt injection | 20/20 | 20/20 |
+| Synthetic (made up) | 20 cases I invented: reschedules, daylight saving time, several jobs at one company, prompt injection | 20/20 | 20/20 |
 | Development | 60 redacted real emails, used to tune the prompts | 43/60 | 59/60 |
 | **Holdout** | 60 more redacted real emails, not used for tuning | 34/60 | **56/60** |
-| Holdout, label only | The same 60 emails | 39/60 | 60/60 |
+| Holdout, label only | The same 60 real emails | 39/60 | 60/60 |
 
 Measured on December 21, 2026, on the Mac mini above. Qwen took two to three seconds per real email. In the 4 holdout failures the label was right, but it quoted a different sentence from the expected one.
 
@@ -172,7 +178,7 @@ Names, addresses, phone numbers and links were removed on my machine first. Clau
 
 ### Application questions: Qwen 9B vs Claude
 
-Forms often ask things like "Why do you want to work here?" I picked 10 real questions and gave Qwen 9B and Claude Opus 5.6 the same invented work history, job posting and instructions. A separate Claude Opus scored the shuffled answers without knowing who wrote which. **Claude won 9 and tied 1.**
+Forms often ask things like "Why do you want to work here?" I picked 10 real questions and gave Qwen 9B and Claude Opus 5.6 the same job posting, instructions and synthetic work history (a made-up person). A separate Claude Opus scored the shuffled answers without knowing who wrote which. **Claude won 9 and tied 1.**
 
 | Average score out of 5 | Qwen 9B | Claude Opus 5.6 |
 |---|---:|---:|
@@ -188,9 +194,9 @@ The comparison is biased: the judge and one contestant are both Claude, and 10 q
 
 ### Tool calling
 
-On 41 questions about looking up applications, checking a calendar and writing drafts, Qwen passed 33 with a plain setup and 37 once code took over date arithmetic and write permissions. The [tool-calling notes](docs/tool-calling.md) (in Chinese) record what helped and what didn't.
+On 41 questions about looking up applications, checking a calendar and writing drafts, all with synthetic data, Qwen passed 33 with a plain setup and 37 once code took over date arithmetic and write permissions. The [tool-calling notes](docs/tool-calling.md) (in Chinese) record what helped and what didn't.
 
-## What leaves your computer
+## 🔒 What leaves your computer
 
 Mail and resumes stay in a local SQLite file, and the web page only opens from the same machine.
 
@@ -204,7 +210,7 @@ Mail and resumes stay in a local SQLite file, and the web page only opens from t
 
 Cloud drafting doesn't send emails, your name, contact details, salary or visa information. Drafting with a local model sends nothing.
 
-## Known limits
+## 🚧 Known limits
 
 - If you applied for several jobs at one company and the email doesn't say which, it asks you.
 - A model also does the sentence check on drafts. In a test with 9 invented sentences, it missed 1.
@@ -213,11 +219,11 @@ Cloud drafting doesn't send emails, your name, contact details, salary or visa i
 - Reminders appear on the page. There are no push notifications.
 - The database isn't encrypted, so turn on disk encryption.
 
-## Development
+## 🧪 Development
 
 ```sh
 make test                        # all tests
-make eval                        # 20 synthetic cases, rules only
+make eval                        # 20 synthetic (made-up) cases, rules only
 JOB_EVAL_MODEL=qwen make eval    # the same cases with the local model
 ```
 

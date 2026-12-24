@@ -248,6 +248,11 @@ def style():
     return FileResponse(ROOT / "app/style.css")
 
 
+@app.get("/english.js")
+def english():
+    return FileResponse(ROOT / "app/english.js")
+
+
 @app.get("/ui.js")
 def script():
     return FileResponse(ROOT / "app/ui.js")

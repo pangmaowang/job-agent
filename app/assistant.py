@@ -25,6 +25,25 @@ STATES = {
     "scheduling": "约面中",
     "action_required": "待行动",
 }
+# What an English question gets instead, so the model is not pulled into Chinese by its data.
+ENGLISH = {
+    "已投递": "applied",
+    "等待后续": "waiting",
+    "已拒绝": "rejected",
+    "面试中": "interviewing",
+    "约面中": "scheduling",
+    "待行动": "action needed",
+    "已结束": "over",
+    "未开始": "upcoming",
+    "时间待核对": "time to be checked",
+    "时间未定": "time not set",
+    "地点未写明": "place not stated",
+    "岗位未写明": "role not stated",
+    "未写明": "not stated",
+    "见原信": "see the email",
+    **{LABELS[k]: k.replace("_", " ") for k in LABELS},
+    **{TASKS[k]: k.replace("_", " ") for k in TASKS},
+}
 RULES = """You answer questions about the user's own job search.
 
 RULES
@@ -117,6 +136,28 @@ def reader(path):
     c.row_factory = sqlite3.Row
     c.execute("PRAGMA query_only=ON")
     return c
+
+
+def english(value):
+    """The words this app adds, in English. Names and text from mail are left alone."""
+    if isinstance(value, dict):
+        kept = ("company", "role", "subject", "body", "text")
+        return {
+            ENGLISH.get(k, k): v if k in kept and v not in ("岗位未写明", "未写明") else english(v)
+            for k, v in value.items()
+        }
+    if isinstance(value, list):
+        return [english(v) for v in value]
+    if not isinstance(value, str) or value in ENGLISH:
+        return ENGLISH.get(value, value) if isinstance(value, str) else value
+    value = re.sub(r"^线上 · (.+)（链接见原信）$", r"online, \1 (link in the email)", value)
+    value = re.sub(r"^现场 · ", "on site, ", value).replace("online, 视频面试", "online, video call")
+    value = re.sub(r"^来信写的是 (.+)，时区待核对$", r"the email says \1, time zone to be checked", value)
+    return re.sub(
+        r"^(\d{4}-\d\d-\d\d) 周. (?=\d\d:\d\d$)",
+        lambda m: f"{datetime.fromisoformat(m[1]):%Y-%m-%d %a} ",
+        value,
+    )
 
 
 def clock(at):
@@ -350,7 +391,13 @@ def answer(model, c, account, now, ask, history=()):
         *(f"{n} days ago = {d}" for n, d in ago.items()),
         *dates_in(ask, today),
     ])  # fmt: skip
-    messages = [{"role": "system", "content": RULES}]
+    plain = not re.search(r"[\u4e00-\u9fff]", ask)  # asked in English
+    rules = RULES
+    if plain:
+        rules = RULES.replace(" (我不能代你操作)", "").replace("in the user's language", "in English")
+        for word in ("已结束", "未写明"):
+            rules = rules.replace(word, f'"{ENGLISH[word]}"')
+    messages = [{"role": "system", "content": rules}]
     for q, a in history:
         messages += [{"role": "user", "content": q}, {"role": "assistant", "content": a}]
     messages.append(
@@ -376,7 +423,7 @@ def answer(model, c, account, now, ask, history=()):
         seen.add(same)
         shown, table = getattr(desk, name)(**args)
         tables.append(table)
-        return shown
+        return english(shown) if plain else shown
 
     for turn in range(ROUNDS):
         last = {"tool_choice": "none"} if turn == ROUNDS - 1 else {}

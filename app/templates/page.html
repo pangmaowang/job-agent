@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Job Agent · 求职简报</title><link rel="stylesheet" href="/style.css"><script src="/ui.js" defer></script></head><body>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Job Agent · 求职简报</title><link rel="stylesheet" href="/style.css"><script src="/english.js" defer></script><script src="/ui.js" defer></script></head><body>
 {% macro fields(id=0) %}<input type="hidden" name="token" value="{{token}}"><input type="hidden" name="id" value="{{id}}">{% endmacro %}
 {% macro task(t,id=0) %}
 <form class="task" method="post" action="/action/complete">{{fields(id)}}<input type="hidden" name="task" value="{{t.id}}">
@@ -9,6 +9,7 @@
 <header><div class="wrap row">
 <a class="logo" href="/"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M3 7.5h16v13H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m3.5 8 7.5 6 7.500-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="20.500" cy="6.500" r="5" fill="#ffd84a"/></svg>Job Agent</a>
 <nav><a href="/"{% if view not in ('board','dashboard') %} class="on"{% endif %}>求职简报</a>{% if not demo %}<a href="/?view=dashboard"{% if dash %} class="on"{% endif %}>数据面板</a><a href="/?view=board"{% if view=='board' %} class="on"{% endif %}>申请工作台</a><button data-open="settings">设置与资料</button>{% endif %}</nav>
+<button id="lang" type="button" title="English / 中文">EN</button>
 <span class="mode{{' down' if mode=='local' and not model_ok}}"{% if mode=='local' and not model_ok %} title="连不上 127.0.0.1:8000 的 oMLX：请先运行 make up，邮件会排队等模型恢复"{% endif %}>{{ {'demo':'离线演示','rules':'本地规则','local':'本地 Qwen'}[mode] }}{% if mode=='local' and not model_ok %} · 模型未连接{% endif %}</span>
 {% if not demo %}<button class="primary" data-open="import">导入邮件</button>{% else %}<a class="outline" href="/?view=guide">使用说明</a>{% endif %}
 </div></header>

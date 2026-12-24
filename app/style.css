@@ -266,6 +266,19 @@ nav .on {
 nav .on:hover {
   background: var(--hit);
 }
+#lang {
+  padding: 5px 9px;
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mute);
+  white-space: nowrap;
+}
+#lang:hover {
+  color: var(--ink);
+  background: none;
+}
 .mode {
   display: flex;
   align-items: center;

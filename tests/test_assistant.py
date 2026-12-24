@@ -323,6 +323,25 @@ class Ask(unittest.TestCase):
         self.assertEqual((out["tables"][0]["total"], out["answer"]), (1, "一个"))
         self.assertIn("1 more", json.loads(model.seen[-1]["content"])["note"])
 
+    def test_english_question_gets_english_data(self):
+        self.job(1, "interview", label="interview_confirmed",
+                 interview_at="2027-04-06T14:00:00-04:00", interview_place="线上 · Zoom（链接见原信）")  # fmt: skip
+        self.job(2, "scheduling", label="interview_invite", role="面试中")
+        out, model = self.ask(("list_interviews", {}), "Two", question="Which interviews do I have?")
+        self.assertNotRegex(model.seen[0]["content"], r"[\u4e00-\u9fff]")
+        shown = json.loads(model.seen[-1]["content"])["rows"]
+        self.assertEqual(
+            [(r["time"], r["place"], r["state"]) for r in shown],
+            [
+                ("2027-04-06 Tue 14:00", "online, Zoom (link in the email)", "upcoming"),
+                ("time not set", "place not stated", "time not set"),
+            ],
+        )
+        self.assertEqual(shown[1]["role"], "面试中")  # a job title is never translated
+        self.assertEqual(out["tables"][0]["rows"][0]["state"], "未开始")
+        _, model = self.ask(("list_interviews", {}), "两个")
+        self.assertEqual(json.loads(model.seen[-1]["content"])["rows"][0]["state"], "未开始")
+
     def test_time_without_a_zone_is_shown_as_written(self):
         i = self.job(1, "scheduling", label="interview_confirmed")
         with self.c:

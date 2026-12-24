@@ -30,7 +30,7 @@
 
 | 功能 | 文件 |
 |---|---|
-| 网页、路由、后台任务 | `app/web.py`、`app/templates/`、`app/ui.js`、`app/style.css` |
+| 网页、路由、后台任务 | `app/web.py`、`app/templates/`、`app/ui.js`、`app/english.js`（英文界面的词表）、`app/style.css` |
 | 数据库和队列 | `app/store.py` |
 | Gmail 只读同步、旧版 Brave 检索 | `app/services.py`、`app/oauth.py` |
 | 邮件判断、证据和日期 | `app/decision.py`、`app/dates.py`、`app/model.py` |

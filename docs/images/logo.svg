@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Job Agent logo: an envelope with two eyes">
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="#ffd84a"/>
+  <rect x="24" y="36" width="80" height="60" rx="11" fill="#14171a"/>
+  <path d="M29 42l29.500 23.500a9 9 0 0 0 11 0L99 42" fill="none" stroke="#ffd84a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="51" cy="80" r="5.500" fill="#ffffff"/>
+  <circle cx="77" cy="80" r="5.500" fill="#ffffff"/>
+</svg>
