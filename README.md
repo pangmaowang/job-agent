@@ -24,7 +24,7 @@ I use frontier models to automate everyday work. They do it well, but they burn 
 
 I started with my job search. It fills one inbox with receipts, rejections and interview invites, and leaves me to remember where I applied, when I interview and who never wrote back. The mail is private, it keeps coming, and most of the work is reading and record keeping.
 
-So far, a 9B model handles the reading well: it got every field right on 56 of 60 real emails it wasn't tuned on. It still writes much worse than a frontier model. The [results](#-results) cover both.
+So far, a 9B model handles the reading well: it got every field right on 56 of 60 real emails it wasn't tuned on. On [41 tool-calling questions](#tool-calling-qwen-9b-vs-claude) it passed 33 on its own and 37 with help from code, while Claude Opus 5.6 passed all 41. It still writes much worse than a frontier model. The [results](#-results) cover all three.
 
 ## ✨ What it does
 
@@ -253,7 +253,7 @@ An agent has to pick the right tool, fill in the arguments, chain several steps 
 | Ignoring planted instructions | 9/9 | 9/9 | 9/9 |
 | **Total** | **33/41** | **37/41** | **41/41** |
 
-Claude needed no help. Qwen mostly loses points on dates such as "next Friday", and moving that arithmetic into code wins back part of the gap. One miss matters more: told to save a draft only if I was free, Qwen saved it without checking the calendar.
+Claude needed no help. Qwen mostly loses points on dates such as "next Friday", and my setup, which moves that arithmetic into code, cuts its misses from 8 to 4. One miss matters more: told to save a draft only if I was free, Qwen saved it without checking the calendar.
 
 Qwen ran twice in each setup with the same result. Claude ran once in each, on December 24, 2026, and got 41/41 in my setup too. It answered through a file relay, with all the questions in one session, so I have no fair timing for it. I wrote both the questions and the setup, and a perfect score means the set is too easy to show Claude's limits. The [tool-calling notes](docs/tool-calling.md) record what helped Qwen and what didn't. The [tuning notes](docs/tuning.md) cover speed: the ask box now takes about 30% less time on my 15 practice questions.
 
