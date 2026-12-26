@@ -32,7 +32,7 @@
 <select name="label" required><option value="">正确的类别</option>{% for k,title in fixable.items() %}<option value="{{k}}">{{title}}</option>{% endfor %}</select>
 <select name="chosen"><option value="">所属岗位（无关邮件可不选）</option>{% for a in e.choices %}<option value="{{a.id}}">{{a.company}} · {{a.role or '岗位未写明'}}{{' / ' ~ a.req_id if a.req_id}}</option>{% endfor %}</select>{{remember()}}
 {% if not demo %}<input name="note" maxlength="120" placeholder="选填：给以后同公司邮件的判断提示，用你自己的话写">{% endif %}<button>按我的判断重新处理</button></form></details>{% endif %}{% endif %}
-<details><summary>查看原信　{{stamp(e.mail.received_at)}}</summary><h3 translate="no">{{e.mail.subject}}</h3><small translate="no">{{e.mail.sender}} · {{e.mail.id}}</small><pre>{{e.mail.body}}</pre>{% for a in e.mail.attachments %}<p><span translate="no">{{a.name}}{{' · ' ~ a.text if a.text}}</span>{% if not a.text %} · 请在邮箱中核对附件{% endif %}</p>{% endfor %}</details>
+<details><summary>查看原信　{{stamp(e.mail.received_at)}}</summary><h3 translate="no">{{e.mail.subject}}</h3><small translate="no">{{e.mail.sender}} · {{e.mail.id}}</small><pre>{{e.mail.body}}</pre>{% for a in e.mail.attachments %}<p><span translate="no">{{a.name}}{{' · ' ~ a.text if a.text}}</span>{% if a.state == 'unreadable' %} · 请在邮箱中核对附件{% endif %}</p>{% endfor %}</details>
 {% if e.info.dates %}<details><summary>时间依据</summary>{% for dt in e.info.dates %}<p><span translate="no">{{dt.attachment}} {{dt.raw}}</span> → {{dt.utc or '时间不完整，待核对'}}</p>{% endfor %}</details>{% endif %}</article>
 {% if e.pending %}
 <article class="runstatus">

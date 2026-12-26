@@ -143,6 +143,8 @@ def record(c, i, account, case, out, meta):
             )
             if out["label"].startswith("interview") or out["label"] == "rejected":
                 a.update(interview_at=out["interview_at"], reminders=[])
+                if uid := case["message"].get("calendar", {}).get("uid"):
+                    a["invite"] = uid  # recognises a later update or cancellation
                 if out["interview_at"]:
                     stamp = datetime.fromisoformat(out["interview_at"]).astimezone(UTC)
                     a["reminders"] = [

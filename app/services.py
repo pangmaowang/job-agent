@@ -13,6 +13,7 @@ from urllib.parse import quote
 
 import httpx
 
+from . import invite
 from .materials import request_for
 from .store import enqueue, get, put
 
@@ -40,6 +41,23 @@ class Text(HTMLParser):
             self.tokens.append(data)
 
 
+def parts(email):
+    """Every part of the mail itself. A forwarded mail inside it stays closed."""
+    yield email
+    for part in email.iter_parts():
+        if part.get_content_maintype() != "message":
+            yield from parts(part)
+
+
+def calendar(part):
+    """The events of an .ics part, or an empty list when it is none or cannot be read."""
+    name = (part.get_filename() or "").lower()
+    if part.get_content_type() not in ("text/calendar", "application/ics") and not name.endswith(".ics"):
+        return []
+    data = part.get_payload(decode=True) or b""
+    return invite.events(data.decode("utf-8", "replace")) if len(data) <= invite.LIMIT else []
+
+
 def decode(raw):
     email = message_from_bytes(base64.urlsafe_b64decode(raw["raw"] + "==="), policy=policy.default)
     body = email.get_body(preferencelist=("plain", "html"))
@@ -60,7 +78,11 @@ def decode(raw):
                     item.update(state="readable", text=value)
             except (LookupError, UnicodeError):
                 pass
+        elif calendar(part):
+            item["state"] = "readable"
         attachments.append(item)
+    # Google and Outlook put the invitation beside the text, often without listing it as an attachment.
+    booked = invite.summarize([e for part in parts(email) for e in calendar(part)])
     return {
         "id": raw["id"],
         "thread_id": raw["threadId"],
@@ -69,6 +91,7 @@ def decode(raw):
         "sender": str(email.get("from", "")),
         "body": text.strip(),
         "attachments": attachments,
+        **({"calendar": booked} if booked else {}),
     }
 
 

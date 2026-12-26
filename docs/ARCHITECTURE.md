@@ -35,7 +35,7 @@ Facts are matched by sparse search on Chinese and English terms and Chinese char
 | Web pages, routes, background worker | `app/web.py`, `app/templates/`, `app/ui.js`, `app/english.js` (English interface text), `app/style.css` |
 | Database and queue | `app/store.py` |
 | Read-only Gmail sync, older Brave search | `app/services.py`, `app/oauth.py` |
-| Reading mail, evidence and dates | `app/decision.py`, `app/dates.py`, `app/model.py` |
+| Reading mail, evidence, dates and calendar files | `app/decision.py`, `app/dates.py`, `app/invite.py`, `app/model.py` |
 | Workflow and documents | `app/workflow.py`, `app/knowledge.py`, `app/generation.py`, `app/materials.py` |
 | Automatic records and memory | `app/ledger.py`, `app/memory.py` |
 | Ask box and dashboard | `app/assistant.py`, `app/daywords.py`, `app/dashboard.py` |

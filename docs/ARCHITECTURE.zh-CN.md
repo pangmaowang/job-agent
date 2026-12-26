@@ -35,7 +35,7 @@
 | 网页、路由、后台任务 | `app/web.py`、`app/templates/`、`app/ui.js`、`app/english.js`（英文界面的词表）、`app/style.css` |
 | 数据库和队列 | `app/store.py` |
 | Gmail 只读同步、旧版 Brave 检索 | `app/services.py`、`app/oauth.py` |
-| 邮件判断、证据和日期 | `app/decision.py`、`app/dates.py`、`app/model.py` |
+| 邮件判断、证据、日期和日历附件 | `app/decision.py`、`app/dates.py`、`app/invite.py`、`app/model.py` |
 | 处理流程和材料 | `app/workflow.py`、`app/knowledge.py`、`app/generation.py`、`app/materials.py` |
 | 自动登记和记忆 | `app/ledger.py`、`app/memory.py` |
 | 问一问和数据面板 | `app/assistant.py`、`app/daywords.py`、`app/dashboard.py` |

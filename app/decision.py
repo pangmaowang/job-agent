@@ -1,5 +1,6 @@
 import re
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from .dates import dates, span_minutes
 
@@ -179,6 +180,11 @@ def match_app(case, text):
     if case.get("assignment"):
         return next((a for a in case["applications"] if a["id"] == case["assignment"]), None)
     apps = case["applications"]
+    # An update or a cancellation carries the id of the invitation it is about.
+    if (uid := case["message"].get("calendar", {}).get("uid")) and (
+        a := next((a for a in apps if a.get("invite") == uid), None)
+    ):
+        return a
 
     def find(t):
         return [
@@ -300,8 +306,35 @@ def decide(case, model=None):
                 return True
         return False
 
+    cal = m.get("calendar") or {}
+    begins = cal.get("start") and datetime.fromisoformat(cal["start"]).astimezone(ZoneInfo(case["timezone"]))
+    planned = next((a for a in case["applications"] if cal.get("uid") and a.get("invite") == cal["uid"]), None)
+    # The file is about an interview: it says so, or an earlier invitation had the same id.
+    titled = bool(planned or re.search(INTERVIEW_CUE, cal.get("title", ""), re.IGNORECASE))
+
+    def same_time(a):
+        return bool(begins and a.get("interview_at")) and datetime.fromisoformat(a["interview_at"]) == begins
+
+    def arranged(label):
+        """The label once the calendar file has its say: it knows what is booked, the text only describes it."""
+        if fixed or label == "rejected" or not (titled or label.startswith("interview")):
+            return label
+        if cal.get("cancelled"):
+            # "We moved your interview" often arrives with the cancellation of the old slot.
+            return label if label == "interview_rescheduled" else "interview_cancelled"
+        if not begins:
+            return label
+        if label == "interview_cancelled":
+            if planned and same_time(planned):
+                return label  # the old invitation, attached once more
+            out["review"] = True
+            return "interview_rescheduled"
+        if planned and planned.get("interview_at") and not same_time(planned):
+            return "interview_rescheduled"
+        return label if label == "interview_rescheduled" else "interview_confirmed"
+
     def interviewish():
-        if has(INTERVIEW_CUE):
+        if titled or has(INTERVIEW_CUE):
             return True
         heading = m["subject"] + "\n" + facts
         return bool(
@@ -367,6 +400,8 @@ def decide(case, model=None):
         }
     elif candidate.get("label") in ("suspicious", "duplicate"):
         return stop("suspicious", "本地模型提示存在疑点，请人工核对。")
+    elif candidate:
+        candidate = dict(candidate, label=arranged(candidate["label"]))
     reopen = has(r"reopened|disregard.{0,25}rejection|重新开放|撤回拒信")
     # An ignored event is discarded by the workflow. Check for positive evidence
     # before doing so, without promoting generic mentions of salaries or resumes.
@@ -493,6 +528,8 @@ def decide(case, model=None):
             label = "interview_confirmed"
             if not has(ACTION["provide_availability"]):
                 actions.pop("provide_availability", None)
+        if begins and label.startswith("interview") and not has(ACTION["provide_availability"]):
+            actions.pop("provide_availability", None)  # "please accept the invite" asks for no times
         if label == "next_step" and not actions:
             out["review"] = True
     else:
@@ -518,8 +555,12 @@ def decide(case, model=None):
         label = "next_step"
     elif has(RECEIPT):
         label = "receipt"
+    elif titled and (begins or cal["cancelled"]):
+        label = "interview_invite"  # the text says nothing, the calendar file does
     else:
         return stop("suspicious", "未能确认邮件意图，请核对。")
+    if not candidate:
+        label = arranged(label)
     a = match_app(case, text)
     if not a:
         return stop(label, LABELS[label] + "，无法唯一匹配岗位，待核对。")
@@ -527,6 +568,15 @@ def decide(case, model=None):
         return stop(label, "旧邮件晚到，保留最新状态，待核对。")
     if a["status"] == "rejected" and label != "rejected" and not reopen:
         return stop(label, "已拒岗位未见明确更正，待核对。")
+    if (
+        label in ("interview_cancelled", "interview_rescheduled")
+        and cal.get("cancelled")
+        and a.get("interview_at")
+        and not fixed
+        and ((begins and not same_time(a)) or a.get("invite", cal["uid"]) != cal["uid"])
+    ):
+        # Recruiters often send the new invitation first and cancel the old one after it.
+        return stop(label, "取消的是另一场日历邀请，保留当前面试时间，请核对。")
     out.update(application_id=a["id"], label=label, status=a["status"])
     notes = [a["company"], a["req_id"], LABELS[label]]
     if label == "next_step" and has("private link|portal|在线提交"):
@@ -620,8 +670,23 @@ def decide(case, model=None):
                 # Calendar mails repeat the agenda; one instant is one slot.
                 seen = set()
                 slots = [d for d in slots if not d["at"] or (d["at"] not in seen and not seen.add(d["at"]))]
+                booked = begins.isoformat() if begins and not cal["cancelled"] else None
                 if len(slots) == 1:
                     ds = [d for d in ds if d != slots[0]]
+                if booked:
+                    ds = [d for d in ds if d["at"] != booked]
+                    out["interview_at"] = booked
+                    meta["dates"].append(
+                        {"raw": booked, "utc": cal["start"], "at": booked, "date": booked[:10], "attachment": ".ics"}
+                    )
+                    if cal["minutes"] and not duration:
+                        meta["minutes"] = cal["minutes"]
+                        notes.append(f"{cal['minutes']} 分钟")
+                    notes.append(booked)
+                    if any(d["at"] for d in slots) and booked not in [d["at"] for d in slots]:
+                        out["review"] = True
+                        notes.append("正文时间与日历邀请不一致")
+                elif len(slots) == 1:
                     out["interview_at"] = slots[0]["at"]
                     # Only use the range on the unique dated appointment, never a reply window.
                     if out["interview_at"] and not duration and (span := span_minutes(slots[0]["raw"])):
@@ -698,6 +763,10 @@ def decide(case, model=None):
         if any(x["state"] == "unreadable" for x in m.get("attachments", [])):
             task("review_attachment")
             notes.append("附件不可读，截止时间待核对")
+            out["review"] = True
+        elif cal and (label in ("next_step", "interview_invite") or not (begins or cal["cancelled"])):
+            task("review_attachment")
+            notes.append("日历附件未采用，待核对")
             out["review"] = True
     # An invite's quote must show the request for times. Receipts are left to the
     # model: replaying past runs showed the review sentence is usually the better quote.
