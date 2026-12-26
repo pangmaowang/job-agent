@@ -36,7 +36,7 @@
 {% if e.info.dates %}<details><summary>时间依据</summary>{% for dt in e.info.dates %}<p><span translate="no">{{dt.attachment}} {{dt.raw}}</span> → {{dt.utc or '时间不完整，待核对'}}</p>{% endfor %}</details>{% endif %}</article>
 {% if e.pending %}
 <article class="runstatus">
-{% if e.pending.error %}<b>有步骤未完成 · {{ e.pending.attempts }}/3</b>
+{% if e.pending.error %}<b>{% if e.pending.error == 'Offline' %}连不上本地模型，恢复后自动继续{% else %}有步骤未完成 · {{ e.pending.attempts }}/3{% endif %}</b>
 {% for stage,reason in e.info.get('material_errors',{}).items() %}<small>{{'回复撰写' if stage=='write' else '练习辅导'}} · {{reason}} · 已保留可用材料</small>{% endfor %}
 <form method="post" action="/action/retry">{{fields(e.id)}}<button>重试</button></form>
 {% else %}材料正在生成，稍后刷新查看。{% endif %} <a href="/event/{{e.id}}">刷新进度</a></article>
@@ -95,8 +95,8 @@
 {% for e,t in todo %}{{task(t)}}<a class="sub" href="/event/{{e.id}}">{{e.job.company}}{{'　·　' ~ e.job.req_id if e.job.req_id}} ↗</a>{% else %}<p>没有未完成的任务</p>{% endfor %}</article>
 <article id="errors"><div class="row"><h2>{{'演示环境' if demo else '处理队列'}}</h2>{% if gmail %}<form method="post" action="/action/sync">{{fields()}}<button>同步 Gmail</button></form>{% endif %}</div>
 {% if demo %}<p>4 封隔离样本 · 规则解析 · 模拟来源<br>未连接邮箱或模型</p>{% elif not errors %}<p>暂无排队邮件</p>{% endif %}
-{% if sync_error %}<p class="bad">同步失败 · {{sync_error}}</p>{% endif %}
-{% for j in errors %}<form method="post" action="/action/retry" class="line">{{fields(j.id)}}{{j.subject}} · {{'提取' if j.phase=='extract' else '准备材料'}} · {{j.error or '处理中'}}{% if j.error %} ({{j.attempts}}/3) <button>重试</button>{% endif %}</form>{% endfor %}
+{% if sync_error %}<p class="bad">{% if sync_error == 'SignInNeeded' %}Gmail 授权已失效，请重新运行 app.oauth 登录{% else %}同步失败 · {{sync_error}}　稍后自动重试{% endif %}</p>{% endif %}
+{% for j in errors %}<form method="post" action="/action/retry" class="line">{{fields(j.id)}}{{j.subject}} · {{'提取' if j.phase=='extract' else '准备材料'}} · {% if j.error == 'Offline' %}连不上本地模型，恢复后自动继续{% else %}{{j.error or '处理中'}}{% endif %}{% if j.error %}{% if j.error != 'Offline' %} ({{j.attempts}}/3){% endif %} <button>重试</button>{% endif %}</form>{% endfor %}
 {% if errors %}<a href="/">刷新进度 ↻</a>{% endif %}</article></aside></section>
 {% endif %}
 <footer>数据只在这台 Mac 上{{'，除了你点「用 ' ~ writers.large.model ~ ' 起草」时发给 ' ~ writers.large.host ~ ' 的内容' if writers.large}}。回复和提交都由你本人操作。</footer></main>

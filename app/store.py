@@ -183,7 +183,13 @@ def publish(c, i, out, meta):
             c.execute("delete from jobs where id=?", (i,))
 
 
+AGAIN = 60  # seconds until mail that found no model server is tried again
+
+
 def work(c, search, model):
+    from .model import Offline
+
+    wait = "update jobs set error=?,after=? where id=?"  # the attempts stay as they are
     row = c.execute(
         """select j.* from jobs j join messages m on m.id=j.id where attempts<3 and after<=?
     order by phase='materials',received,j.id limit 1""",
@@ -191,8 +197,17 @@ def work(c, search, model):
     ).fetchone()
     if not row:
         return False
+    # A job that already met an absent server first asks whether it is back: starting over would repeat its web search.
+    if model and row["error"] == Offline.__name__ and not model.up():
+        with c:
+            c.execute(wait, (Offline.__name__, time.time() + AGAIN, row["id"]))
+        return True
     try:
         process(c, row["id"], search, model, register=True)
+    except Offline as e:
+        c.rollback()
+        with c:
+            c.execute(wait, (type(e).__name__, time.time() + AGAIN, row["id"]))
     except Exception as e:  # noqa: BLE001 - preserve the job on any adapter failure
         c.rollback()
         with c:

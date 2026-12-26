@@ -306,7 +306,7 @@ Cloud drafting doesn't send emails, your name, contact details, salary or visa i
 - A model also does the sentence check on drafts. In a test with 9 invented sentences, it missed 1.
 - Workday often rate-limits requests. If a posting can't be read, paste it in by hand.
 - It doesn't read PDF or image attachments. It only reminds you to look.
-- Reminders appear on the page. There are no push notifications.
+- Interview reminders pop up on the Mac 24 hours and 2 hours before, in Chinese, and only while Job Agent is running. Other to-dos appear only on the page.
 - The database isn't encrypted, so turn on disk encryption.
 
 ## 🧪 Development

@@ -93,14 +93,13 @@ class Gmail:
             raise PermissionError("仅限 gmail.readonly")
         form = {k: token[k] for k in ("client_id", "client_secret", "refresh_token")}
         with httpx.Client(timeout=25, trust_env=False) as client:
-            response = (
-                client.post(
-                    "https://oauth2.googleapis.com/token",
-                    data=dict(form, grant_type="refresh_token"),
-                )
-                .raise_for_status()
-                .json()
+            reply = client.post(
+                "https://oauth2.googleapis.com/token",
+                data=dict(form, grant_type="refresh_token"),
             )
+        if reply.status_code == 400 and "invalid_grant" in reply.text:
+            raise SignInNeeded()
+        response = reply.raise_for_status().json()
         if response.get("scope", SCOPE) != SCOPE:
             raise PermissionError("scope")
         self.headers = {"Authorization": "Bearer " + response["access_token"]}
@@ -129,6 +128,10 @@ class Gmail:
 
 class CursorExpired(Exception):
     pass
+
+
+class SignInNeeded(PermissionError):
+    """Google no longer accepts the saved sign-in. Only the user can renew it."""
 
 
 def sync(c, api, account, label, days=30):

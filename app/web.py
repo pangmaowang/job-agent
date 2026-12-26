@@ -4,6 +4,9 @@ import json
 import os
 import re
 import secrets
+import sqlite3
+import subprocess
+import sys
 import threading
 import time
 from contextlib import asynccontextmanager, closing
@@ -93,7 +96,8 @@ def demo_search(q):
 
 def schedule(c):
     now = clock(c)
-    if get(c, "gmail") and time.time() >= get(c, "next_sync", 0) and get(c, "sync_errors", 0) < 3:
+    if get(c, "gmail") and time.time() >= get(c, "next_sync", 0):
+        usual = int(os.getenv("SYNC_MINUTES", "15")) * 60
         try:
             api = Gmail(os.environ["GMAIL_TOKEN"])
             try:
@@ -106,16 +110,16 @@ def schedule(c):
                 )
             finally:
                 api.close()
-            delay = int(os.getenv("SYNC_MINUTES", "15")) * 60
+            delay = usual
         except Exception as exc:  # noqa: BLE001 - keep the sync loop alive
             errors = get(c, "sync_errors", 0) + 1
-            delay = 30 * 2**errors
+            delay = min(30 * 2 ** min(errors, 10), usual)  # never gives up: a Mac is often offline for a while
             with c:
                 put(c, "sync_errors", errors)
                 put(c, "sync_reason", type(exc).__name__)
         with c:
             put(c, "next_sync", time.time() + delay)
-    if c.execute("select 1 from jobs where attempts=0 limit 1").fetchone():
+    if c.execute("select 1 from jobs where attempts=0 and error is null limit 1").fetchone():
         return
     if now.strftime("%H:%M") >= os.getenv("BRIEF_TIME", "08:00") and get(c, "brief_date") != str(now.date()):
         with c:
@@ -130,6 +134,39 @@ def schedule(c):
                     )
                 ],
             )
+
+
+# The words come from mail, so they are passed as arguments and never become part of the script.
+SHOW = "on run argv\ndisplay notification (item 2 of argv) with title (item 1 of argv)\nend run"
+
+
+def notify(title, text):
+    subprocess.run(["/usr/bin/osascript", "-e", SHOW, title, text], check=True, capture_output=True, timeout=10)
+
+
+def remind(c, now, show=notify):
+    """One notification per reminder time. After a sleep only the latest one shows, and none once the interview began."""
+    for a in apps(c, ACCOUNT):
+        if not a.get("interview_at") or datetime.fromisoformat(a["interview_at"]) <= now:
+            continue
+        passed = [r for r in a.get("reminders", []) if datetime.fromisoformat(r) <= now]
+        # A new interview time brings new reminder times, so it is announced again.
+        if not passed or get(c, "reminded:" + a["id"]) == passed[-1]:
+            continue
+        show(f"面试提醒 · {stamp(a['interview_at'])}", f"{a['company']} · {a['role']}")
+        with c:
+            put(c, "reminded:" + a["id"], passed[-1])
+
+
+def reminder_worker(stop):
+    """Its own thread, because reading mail can keep the others busy for minutes."""
+    with closing(db(PATH)) as c:
+        while not stop.is_set():
+            try:
+                remind(c, datetime.now(TZ))
+            except (OSError, subprocess.SubprocessError, sqlite3.Error):
+                pass  # not marked as shown, so the next round tries again
+            stop.wait(30)
 
 
 def discovery_worker(stop):
@@ -201,6 +238,8 @@ async def lifespan(app):
     workers = [worker]
     if not DEMO:
         workers.append(threading.Thread(target=discovery_worker, args=(stop,), daemon=True))
+        if sys.platform == "darwin":
+            workers.append(threading.Thread(target=reminder_worker, args=(stop,), daemon=True))
     for thread in workers:
         thread.start()
     try:

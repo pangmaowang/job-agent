@@ -182,7 +182,12 @@ def rejection(obj, part):
     return None
 
 
+AWAY = (502, 503)  # stopping, starting, or a proxy with nothing behind it
 LOCAL_MODEL = "mlx-works/Qwen3.5-9B-oQ4e-mtp"  # when OMLX_MODEL is not set
+
+
+class Offline(httpx.ConnectError):
+    """The model server is not there. That says nothing about the mail, so it must not use up its attempts."""
 
 
 class Qwen:
@@ -224,6 +229,22 @@ class Qwen:
         except (httpx.HTTPError, ValueError):
             return False
 
+    def up(self):
+        """True when anything answers at the address, whatever models it lists; never raises."""
+        try:
+            return self.client.get(self.url + "/models", timeout=2).status_code not in AWAY
+        except httpx.HTTPError:
+            return False
+
+    def post(self, payload):
+        try:
+            reply = self.client.post(self.url + "/chat/completions", json=payload)
+        except (httpx.ConnectError, httpx.ConnectTimeout) as exc:
+            raise Offline("model server") from exc
+        if reply.status_code in AWAY:
+            raise Offline("model server")
+        return reply.raise_for_status()
+
     def warm(self):
         """Load weights and prime the prompt cache for all three fixed system prompts."""
         from .generation import COACH, WRITE
@@ -231,9 +252,8 @@ class Qwen:
         with LOCK:
             # oMLX keeps a shared prefix only after a second, different request.
             for prompt, text in product((SCHEMA, WRITE, COACH), ("ping", "warm up")):
-                self.client.post(
-                    self.url + "/chat/completions",
-                    json={
+                self.post(
+                    {
                         "model": self.name,
                         "max_tokens": 1,
                         "chat_template_kwargs": {"enable_thinking": False},
@@ -241,8 +261,8 @@ class Qwen:
                             {"role": "system", "content": prompt},
                             {"role": "user", "content": text},
                         ],
-                    },
-                ).raise_for_status()
+                    }
+                )
 
     def ask(self, prompt, data, validate, schema=None, name="result"):
         response_format = (
@@ -253,7 +273,6 @@ class Qwen:
             if schema
             else {"type": "json_object"}
         )
-        client = self.client
         self.attempts = []  # outcome codes only, for local diagnostics
         with LOCK:
             for attempt in range(2):
@@ -276,8 +295,7 @@ class Qwen:
                 }
                 if think:
                     payload["thinking_budget"] = self.retry_thinking
-                result = client.post(self.url + "/chat/completions", json=payload)
-                result.raise_for_status()
+                result = self.post(payload)
                 try:
                     choice = result.json()["choices"][0]
                     if choice.get("finish_reason") == "length":
@@ -295,9 +313,8 @@ class Qwen:
     def chat(self, messages, tools, limit=700, **more):
         """One turn that may ask for a lookup. Running it is the caller's job."""
         with LOCK:
-            reply = self.client.post(
-                self.url + "/chat/completions",
-                json={
+            reply = self.post(
+                {
                     "model": self.name,
                     "temperature": 0,
                     "max_tokens": limit,
@@ -305,9 +322,9 @@ class Qwen:
                     "messages": messages,
                     "tools": tools,
                     **more,
-                },
+                }
             )
-        return reply.raise_for_status().json()["choices"][0]["message"]
+        return reply.json()["choices"][0]["message"]
 
     def extract(self, body, notes=()):
         # Without notes the request is exactly the mail, as evaluated.

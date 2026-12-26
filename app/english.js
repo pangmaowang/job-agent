@@ -343,6 +343,8 @@ const PHRASES = {
   保存到工作台: "Save to workbench",
   立即发现: "Search now",
   稍后自动重试: "will retry by itself",
+  "连不上本地模型，恢复后自动继续": "Local model not reachable. This continues by itself once it is back",
+  "Gmail 授权已失效，请重新运行 app.oauth 登录": "Gmail sign-in has expired. Run app.oauth again to sign in",
   请手动重试: "please retry",
   "正在检索，请稍后": "Searching, please wait",
   "刷新结果 ↻": "Refresh ↻",

@@ -22,7 +22,7 @@ New email → read and check → save job and to-dos ─┴→ choose steps
                                                → assemble and save for your review
 ```
 
-LangGraph runs the workflow one step at a time in a single process, with one shared local model client. SQLite is the only place where state is kept. A retry starts from the saved event and doesn't change the job's status again. LangSmith tracing is explicitly turned off.
+LangGraph runs the workflow one step at a time in a single process, with one shared local model client. SQLite is the only place where state is kept. A retry starts from the saved event and doesn't change the job's status again. While the model server is away, mail waits and is tried again every minute, without using up its three attempts. Gmail sync also keeps trying, at most one sync interval apart. LangSmith tracing is explicitly turned off.
 
 Rejections, cancellations, job recommendations, suspicious mail and mail that matches no application never trigger search or drafting.
 

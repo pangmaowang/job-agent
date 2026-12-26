@@ -16,6 +16,7 @@ from .decision import decide, match_app
 from .generation import InvalidPlan, coaching, writing
 from .knowledge import retrieve
 from .materials import generate, request_for, sources
+from .model import Offline
 
 
 class State(TypedDict):
@@ -299,6 +300,8 @@ def run(c, i, account, case, search, model, register=False):
     job = Run(c, i, account, case, search, model, register=register)
     with tracing_context(enabled=False):
         GRAPH.invoke({"route": "load"}, context=job)
+    if Offline.__name__ in job.meta.get("material_errors", {}).values():
+        raise Offline("model server")
     if "search" in job.meta.get("failed", []):
         raise TimeoutError("检索失败")
     if job.meta.get("failed"):
